@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ThaliTrack" />
+  <meta name="theme-color" content="#15803d" />
+  <title>ThaliTrack — Indian & Global Calorie AI Coach</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2315803d'/%3E%3Ccircle cx='90' cy='90' r='52' fill='none' stroke='%23f0fdf4' stroke-width='10'/%3E%3Ccircle cx='90' cy='90' r='22' fill='%2322c55e'/%3E%3Ccircle cx='60' cy='60' r='9' fill='%23f0fdf4'/%3E%3Ccircle cx='120' cy='60' r='9' fill='%23f59e0b'/%3E%3Ccircle cx='60' cy='120' r='9' fill='%23ef4444'/%3E%3Ccircle cx='120' cy='120' r='9' fill='%230d9488'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2315803d'/%3E%3Ccircle cx='90' cy='90' r='52' fill='none' stroke='%23f0fdf4' stroke-width='10'/%3E%3Ccircle cx='90' cy='90' r='22' fill='%2322c55e'/%3E%3Ccircle cx='60' cy='60' r='9' fill='%23f0fdf4'/%3E%3Ccircle cx='120' cy='60' r='9' fill='%23f59e0b'/%3E%3Ccircle cx='60' cy='120' r='9' fill='%23ef4444'/%3E%3Ccircle cx='120' cy='120' r='9' fill='%230d9488'/%3E%3C/svg%3E" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: '#15803d',
+            brandDark: '#14532d',
+            brandBright: '#22c55e',
+            protein: '#0d9488',
+            carbs: '#d97706',
+            fat: '#dc2626'
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-page: #ecefed;
+      --bg-shell: #f5f7f6;
+      --bg-card: #ffffff;
+      --border: #e2e8e4;
+      --text: #0f1713;
+      --muted: #5c6b63;
+      --brand: #15803d;
+      --brand-soft: #f0fdf4;
+    }
+    html.dark {
+      --bg-page: #060907;
+      --bg-shell: #0f1412;
+      --bg-card: #161d1a;
+      --border: #232e29;
+      --text: #f0f5f2;
+      --muted: #8f9e96;
+      --brand: #22c55e;
+      --brand-soft: #102418;
+    }
+
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg-page);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      overscroll-behavior-y: none;
+      overflow-x: hidden;
+    }
+
+    /* Prevent iOS Safari auto-zoom on input focus */
+    input, select, textarea { font-size: 16px !important; }
+
+    .app-shell {
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg-shell);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 520px) {
+      body { display: flex; justify-content: center; align-items: flex-start; padding: 14px 0; }
+      .app-shell {
+        max-width: 430px;
+        min-height: calc(100dvh - 28px);
+        max-height: calc(100dvh - 28px);
+        border-radius: 40px;
+        box-shadow: 0 28px 70px -16px rgba(0,0,0,0.35), 0 0 0 8px #18221d;
+        overflow: hidden;
+      }
+    }
+
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(21, 128, 61, 0.04);
+    }
+
+    .tab-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 6px);
+    }
+    @media (min-width: 520px) { .tab-bar { position: sticky; } }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .btn-press { transition: transform 0.12s ease, opacity 0.12s ease; }
+    .btn-press:active { transform: scale(0.96); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.22s ease-out forwards; }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-up { animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes scanLine {
+      0% { top: 8%; opacity: 0.85; }
+      50% { top: 88%; opacity: 1; }
+      100% { top: 8%; opacity: 0.85; }
+    }
+    .scan-line {
+      position: absolute; left: 5%; right: 5%; height: 3px; border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #22c55e, #f59e0b, transparent);
+      box-shadow: 0 0 14px rgba(34,197,94,0.85);
+      animation: scanLine 1.8s ease-in-out infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.85s linear infinite; }
+
+    /* Voice recording pulsing halo & live equalizer bars */
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.65; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    .mic-pulse::before, .mic-pulse::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 3px solid #e11d48;
+      animation: pulseRing 1.45s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      pointer-events: none;
+    }
+    .mic-pulse::after { animation-delay: 0.55s; }
+
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      width: 4px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #e11d48;
+      transform-origin: center;
+      animation: eqBar 0.72s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.12s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.24s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.36s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.48s; }
+
+    input[type="range"] { accent-color: #15803d; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+  <main class="app-scroll" id="mainScroll">
+    <div id="viewContainer" class="px-4 pt-3 pb-5"></div>
+  </main>
+
+  <!-- 5-Tab iOS Bottom Navigation -->
+  <nav class="tab-bar" aria-label="Primary Navigation">
+    <div class="grid grid-cols-5 items-end px-2 pt-1.5 pb-1">
+      <button data-tab="today" class="nav-btn btn-press flex flex-col items-center justify-center min-h-[48px] text-[10px] font-semibold">
+        <i data-lucide="home" class="w-5 h-5 mb-0.5"></i><span>Today</span>
+      </button>
+      <button data-tab="menu" class="nav-btn btn-press flex flex-col items-center justify-center min-h-[48px] text-[10px] font-semibold">
+        <i data-lucide="utensils" class="w-5 h-5 mb-0.5"></i><span>Menu</span>
+      </button>
+      <div class="flex flex-col items-center justify-center relative -mt-6">
+        <button data-tab="scan" class="nav-fab btn-press w-14 h-14 rounded-full bg-[#15803d] dark:bg-[#22c55e] text-white dark:text-[#052e16] shadow-xl flex items-center justify-center border-4 border-[var(--bg-shell)]" aria-label="AI Meal Scan">
+          <i data-lucide="camera" class="w-6 h-6"></i>
+        </button>
+        <span class="text-[10px] font-bold text-[#15803d] dark:text-[#22c55e] mt-0.5">Scan</span>
+      </div>
+      <button data-tab="coach" class="nav-btn btn-press flex flex-col items-center justify-center min-h-[48px] text-[10px] font-semibold">
+        <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i><span>Coach</span>
+      </button>
+      <button data-tab="profile" class="nav-btn btn-press flex flex-col items-center justify-center min-h-[48px] text-[10px] font-semibold">
+        <i data-lucide="user" class="w-5 h-5 mb-0.5"></i><span>Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Reusable Bottom Sheet Modal -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] hidden items-end justify-center">
+    <div id="modalSheet" class="w-full max-w-[430px] rounded-t-3xl max-h-[92dvh] overflow-y-auto p-5 pb-8 sheet-up shadow-2xl border-t border-[var(--border)]" style="background: var(--bg-card); color: var(--text);">
+      <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-3.5"></div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[60] bg-[#0f1713] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl hidden items-center gap-2 border border-emerald-500/40 max-w-[90vw]">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastText" class="truncate">Saved</span>
+  </div>
+</div>
+
+<input type="file" id="jsonImportInput" accept="application/json" class="hidden" />
+
+<script>
+/*************************************************************************
+ * 1. 2026 GEMINI MODEL CATALOG & FALLBACK CHAIN
+ *************************************************************************/
+const GEMINI_FREE_MODELS = [
+  { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (Default • Fastest, Best for Photo Scan)', short: '3.5 Flash-Lite' },
+  { id: 'gemini-helium', label: 'Gemini Helium (New Gemini 4 • Smart & Fast, Great for Coach)', short: 'Helium' },
+  { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Everyday Gemini 4 Reasoning)', short: '4 Hydrogen' },
+  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (High-Intelligence Flash)', short: '3.8 Flash' },
+  { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash (Previous-Gen Fast Flash)', short: '3.6 Flash' },
+  { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (Ultra-Lightweight)', short: '3.1 Flash-Lite' }
+];
+const GEMINI_PAID_MODELS = [
+  { id: 'gemini-4-neon', label: 'Gemini 4 Neon (Paid • Frontier Fast Reasoning)', short: '4 Neon' },
+  { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon (Paid • Deepest Reasoning)', short: '4 Carbon' }
+];
+const AUTO_FALLBACK_CHAIN = [
+  'gemini-3.5-flash-lite',
+  'gemini-helium',
+  'gemini-3.8-flash',
+  'gemini-4-hydrogen',
+  'gemini-3.1-flash-lite'
+];
+
+function getShortModelName(id) {
+  const all = [...GEMINI_FREE_MODELS, ...GEMINI_PAID_MODELS];
+  const hit = all.find(m => m.id === id);
+  return hit ? hit.short : (id || 'Custom');
+}
+
+/*************************************************************************
+ * 2. COMPACT TUPLE FOOD DATABASE (360+ INDIAN & GLOBAL-IN-INDIA ITEMS)
+ * Format: [name, category, serving, kcal, P, C, F, fiber, sugar, sodiumMg, priceINR, diet, tagsCsv]
+ *************************************************************************/
+const CATEGORIES = [
+  'All', 'Momos & NE', 'Indo-Chinese', 'Japanese & Korean', 'Italian & Cafe',
+  'Fast Food & Chains', 'Mexican & Middle East', 'North Indian', 'South Indian',
+  'West & Central', 'East Indian', 'Street & Chaat', 'Non-Veg & Tandoor',
+  'Drinks & Desserts', 'Fitness & Hostel', 'My Saved'
+];
+
+const RAW_FOODS = [
+  // 1. MOMOS & NORTH-EAST (24)
+  ['Steamed Veg Momo', 'Momos & NE', '1 pc (35g)', 45, 1.2, 7.6, 1.1, 0.9, 0.4, 130, 10, 'vegan', 'budget,hostel'],
+  ['Steamed Veg Momos (Plate)', 'Momos & NE', '6 pcs (210g)', 272, 7.0, 45.6, 6.6, 5.4, 2.4, 780, 60, 'vegan', ''],
+  ['Steamed Paneer Momo', 'Momos & NE', '1 pc (38g)', 71, 3.0, 7.2, 3.2, 0.6, 0.4, 140, 15, 'veg', 'budget'],
+  ['Steamed Paneer Momos (Plate)', 'Momos & NE', '6 pcs (228g)', 425, 18.0, 43.2, 19.2, 3.6, 2.4, 840, 80, 'veg', 'high-protein'],
+  ['Steamed Chicken Momo', 'Momos & NE', '1 pc (38g)', 58, 3.3, 6.8, 1.8, 0.4, 0.3, 145, 15, 'nonveg', 'budget'],
+  ['Steamed Chicken Momos (Plate)', 'Momos & NE', '6 pcs (228g)', 351, 20.0, 40.8, 10.8, 2.4, 1.8, 870, 90, 'nonveg', 'high-protein'],
+  ['Steamed Chicken Momos (Full)', 'Momos & NE', '8 pcs (304g)', 468, 26.4, 54.4, 14.4, 3.2, 2.4, 1160, 120, 'nonveg', 'high-protein'],
+  ['Steamed Pork Momos (Plate)', 'Momos & NE', '6 pcs (235g)', 465, 19.5, 39.0, 25.5, 2.0, 1.6, 890, 110, 'nonveg', 'high-protein'],
+  ['Pan-Fried Veg Momos', 'Momos & NE', '6 pcs (225g)', 340, 7.2, 46.5, 13.5, 5.2, 2.5, 810, 80, 'vegan', ''],
+  ['Pan-Fried Chicken Momos', 'Momos & NE', '6 pcs (240g)', 415, 20.2, 41.2, 18.2, 2.4, 1.8, 900, 110, 'nonveg', 'high-protein'],
+  ['Deep-Fried Veg Momos', 'Momos & NE', '6 pcs (235g)', 410, 7.0, 46.8, 21.2, 5.0, 2.4, 820, 75, 'vegan', ''],
+  ['Deep-Fried Paneer Momos', 'Momos & NE', '6 pcs (250g)', 548, 17.8, 44.2, 32.5, 3.4, 2.3, 890, 95, 'veg', ''],
+  ['Deep-Fried Chicken Momos', 'Momos & NE', '6 pcs (250g)', 482, 19.8, 41.5, 25.4, 2.3, 1.8, 910, 105, 'nonveg', ''],
+  ['Kurkure Veg Momos', 'Momos & NE', '6 pcs (265g)', 495, 8.2, 58.0, 25.4, 4.8, 2.6, 940, 110, 'veg', ''],
+  ['Kurkure Paneer Momos', 'Momos & NE', '6 pcs (275g)', 615, 19.0, 54.0, 35.2, 3.4, 2.6, 990, 130, 'veg', 'high-protein'],
+  ['Kurkure Chicken Momos', 'Momos & NE', '6 pcs (275g)', 565, 21.5, 52.0, 29.5, 2.6, 2.2, 1020, 140, 'nonveg', 'high-protein'],
+  ['Tandoori Veg Momos', 'Momos & NE', '6 pcs (255g)', 395, 9.2, 46.0, 18.5, 4.8, 2.8, 860, 120, 'veg', ''],
+  ['Tandoori Chicken Momos', 'Momos & NE', '6 pcs (270g)', 470, 22.8, 42.0, 22.8, 2.6, 2.2, 950, 150, 'nonveg', 'high-protein'],
+  ['Afghani Gravy Momos', 'Momos & NE', '6 pcs (290g)', 590, 14.5, 48.0, 38.0, 3.4, 4.2, 940, 150, 'veg', ''],
+  ['Jhol Veg Momos (Soup)', 'Momos & NE', '6 pcs (320g)', 335, 8.8, 47.0, 12.2, 6.0, 3.4, 960, 100, 'vegan', ''],
+  ['Veg Thukpa (Noodle Soup)', 'Momos & NE', '1 bowl (400g)', 265, 8.4, 44.0, 5.6, 5.2, 3.8, 880, 100, 'vegan', 'hostel'],
+  ['Chicken Thukpa', 'Momos & NE', '1 bowl (420g)', 340, 22.5, 42.0, 8.2, 4.1, 3.4, 920, 130, 'nonveg', 'high-protein'],
+  ['Tingmo (Steamed Bun)', 'Momos & NE', '1 large (120g)', 290, 8.2, 56.0, 3.2, 2.6, 2.4, 340, 50, 'vegan', ''],
+  ['Shaphaley (Fried Meat Pie)', 'Momos & NE', '1 pc (140g)', 365, 16.5, 36.0, 17.5, 2.2, 1.8, 620, 70, 'nonveg', 'high-protein'],
+  ['Spicy Laphing (Dry/Soup)', 'Momos & NE', '1 plate (180g)', 235, 4.2, 42.0, 5.8, 2.4, 3.2, 840, 60, 'vegan', ''],
+
+  // 2. INDO-CHINESE (26)
+  ['Veg Hakka Noodles / Chowmein', 'Indo-Chinese', '1 plate (280g)', 389, 9.0, 58.0, 13.4, 4.8, 3.6, 980, 90, 'vegan', ''],
+  ['Chicken Hakka Noodles', 'Indo-Chinese', '1 plate (320g)', 521, 22.0, 56.0, 22.8, 4.2, 3.4, 1120, 140, 'nonveg', 'high-protein'],
+  ['Egg Chowmein', 'Indo-Chinese', '1 plate (300g)', 465, 15.2, 56.5, 19.2, 4.4, 3.2, 1050, 110, 'egg', 'high-protein'],
+  ['Schezwan Veg Noodles', 'Indo-Chinese', '1 plate (290g)', 428, 9.2, 60.5, 16.4, 5.0, 4.8, 1210, 110, 'vegan', ''],
+  ['Singapore Noodles', 'Indo-Chinese', '1 plate (290g)', 415, 9.8, 59.0, 15.0, 4.6, 4.2, 1080, 120, 'vegan', ''],
+  ['Veg Manchurian Dry', 'Indo-Chinese', '8 balls (220g)', 325, 6.2, 38.0, 16.5, 4.4, 6.2, 960, 120, 'vegan', ''],
+  ['Veg Manchurian Gravy', 'Indo-Chinese', '1 bowl (260g)', 340, 6.4, 42.0, 16.2, 4.6, 7.8, 1080, 130, 'vegan', ''],
+  ['Chicken Manchurian', 'Indo-Chinese', '1 bowl (260g)', 410, 22.8, 28.0, 22.4, 2.8, 6.4, 1120, 180, 'nonveg', 'high-protein'],
+  ['Chilli Paneer Dry', 'Indo-Chinese', '1 plate (220g)', 445, 20.5, 22.0, 30.8, 2.4, 5.8, 980, 190, 'veg', 'high-protein'],
+  ['Chilli Paneer Gravy', 'Indo-Chinese', '1 bowl (260g)', 465, 20.8, 26.5, 30.4, 2.8, 7.2, 1110, 200, 'veg', 'high-protein'],
+  ['Chilli Chicken Dry', 'Indo-Chinese', '1 plate (220g)', 385, 27.5, 19.5, 21.8, 2.2, 5.4, 1040, 210, 'nonveg', 'high-protein'],
+  ['Chilli Chicken Gravy', 'Indo-Chinese', '1 bowl (260g)', 412, 27.8, 25.0, 21.9, 2.5, 7.1, 1160, 220, 'nonveg', 'high-protein'],
+  ['Honey Chilli Potato', 'Indo-Chinese', '1 plate (220g)', 418, 4.2, 64.0, 16.5, 4.2, 18.4, 860, 130, 'vegan', ''],
+  ['Chilli Potato', 'Indo-Chinese', '1 plate (210g)', 365, 4.0, 52.0, 15.8, 4.1, 6.8, 840, 110, 'vegan', ''],
+  ['Veg Fried Rice', 'Indo-Chinese', '1 plate (280g)', 375, 7.8, 59.0, 11.8, 3.6, 2.4, 890, 100, 'vegan', ''],
+  ['Egg Fried Rice', 'Indo-Chinese', '1 plate (300g)', 448, 14.5, 58.5, 17.2, 3.4, 2.2, 960, 120, 'egg', 'high-protein'],
+  ['Chicken Fried Rice', 'Indo-Chinese', '1 plate (320g)', 495, 24.2, 57.0, 18.4, 3.2, 2.4, 1040, 150, 'nonveg', 'high-protein'],
+  ['Triple Schezwan Fried Rice', 'Indo-Chinese', '1 plate (360g)', 545, 12.4, 78.0, 20.5, 5.2, 5.6, 1380, 170, 'vegan', ''],
+  ['Veg Spring Roll', 'Indo-Chinese', '2 pcs (130g)', 295, 5.2, 36.0, 14.4, 3.4, 2.8, 620, 80, 'vegan', ''],
+  ['Chicken Spring Roll', 'Indo-Chinese', '2 pcs (140g)', 338, 13.8, 34.0, 16.2, 2.6, 2.4, 680, 110, 'nonveg', 'high-protein'],
+  ['Chicken Lollipop', 'Indo-Chinese', '4 pcs (180g)', 420, 26.0, 18.0, 27.0, 1.2, 4.8, 860, 170, 'nonveg', 'high-protein'],
+  ['Crispy Corn', 'Indo-Chinese', '1 plate (180g)', 318, 5.4, 42.5, 14.2, 4.1, 5.8, 720, 140, 'vegan', ''],
+  ['Gobi Manchurian Dry', 'Indo-Chinese', '1 plate (210g)', 298, 5.8, 36.5, 14.5, 4.8, 5.2, 880, 120, 'vegan', ''],
+  ['Veg Manchow Soup', 'Indo-Chinese', '1 bowl (250ml)', 142, 3.2, 19.5, 5.6, 2.6, 3.2, 860, 80, 'vegan', ''],
+  ['Hot & Sour Soup', 'Indo-Chinese', '1 bowl (250ml)', 118, 3.6, 16.0, 4.2, 2.4, 2.8, 910, 85, 'vegan', ''],
+  ['Sweet Corn Soup', 'Indo-Chinese', '1 bowl (250ml)', 135, 3.4, 22.8, 3.2, 2.2, 5.6, 720, 80, 'vegan', ''],
+
+  // 3. JAPANESE & KOREAN (24)
+  ['Maggi 2-Minute Masala', 'Japanese & Korean', '1 pack (70g dry)', 312, 6.2, 46.8, 11.2, 1.8, 1.4, 820, 14, 'veg', 'budget,hostel'],
+  ['Egg Maggi (1 egg)', 'Japanese & Korean', '1 bowl (310g)', 390, 12.5, 47.4, 16.5, 1.8, 1.7, 890, 25, 'egg', 'budget,hostel,high-protein'],
+  ['Cheese Maggi', 'Japanese & Korean', '1 bowl (290g)', 420, 11.5, 47.5, 20.5, 1.8, 2.0, 1040, 40, 'veg', 'hostel'],
+  ['Shin Ramyun (Korean)', 'Japanese & Korean', '1 pack (120g dry)', 500, 10.0, 79.0, 16.0, 3.8, 4.5, 1790, 110, 'vegan', 'hostel'],
+  ['Buldak Original Ramen', 'Japanese & Korean', '1 pack (140g dry)', 530, 12.0, 85.0, 16.0, 3.5, 7.0, 1280, 130, 'nonveg', 'hostel'],
+  ['Buldak Carbonara Ramen', 'Japanese & Korean', '1 pack (130g dry)', 550, 8.0, 84.0, 20.0, 2.8, 5.2, 1330, 140, 'veg', 'hostel'],
+  ['Buldak 2x Spicy Ramen', 'Japanese & Korean', '1 pack (140g dry)', 545, 13.0, 84.0, 17.0, 3.6, 7.2, 1340, 140, 'nonveg', 'hostel'],
+  ['Indomie Mi Goreng', 'Japanese & Korean', '1 pack (85g dry)', 380, 8.0, 54.0, 14.0, 2.2, 6.0, 830, 65, 'vegan', 'hostel'],
+  ['Veg Avocado Sushi Roll', 'Japanese & Korean', '6 pcs (180g)', 255, 4.8, 42.0, 7.4, 4.2, 5.8, 490, 290, 'vegan', ''],
+  ['California Sushi Roll', 'Japanese & Korean', '8 pcs (240g)', 360, 11.2, 56.0, 10.4, 3.4, 8.2, 680, 390, 'nonveg', ''],
+  ['Salmon Sushi Roll', 'Japanese & Korean', '6 pcs (190g)', 295, 16.8, 37.0, 8.6, 1.8, 4.5, 520, 420, 'nonveg', 'high-protein'],
+  ['Veg Miso Ramen Bowl', 'Japanese & Korean', '1 bowl (460g)', 465, 14.5, 69.0, 14.2, 6.4, 5.2, 1340, 340, 'vegan', ''],
+  ['Tonkotsu Ramen Bowl', 'Japanese & Korean', '1 bowl (500g)', 620, 28.0, 64.0, 28.0, 3.6, 4.4, 1620, 450, 'nonveg', 'high-protein'],
+  ['Chicken Shoyu Ramen', 'Japanese & Korean', '1 bowl (480g)', 545, 29.0, 68.0, 16.8, 4.2, 4.8, 1420, 380, 'nonveg', 'high-protein'],
+  ['Veg Bibimbap Bowl', 'Japanese & Korean', '1 bowl (380g)', 475, 14.8, 69.0, 15.2, 7.4, 6.8, 920, 360, 'egg', 'high-protein'],
+  ['Chicken Bibimbap Bowl', 'Japanese & Korean', '1 bowl (400g)', 560, 31.0, 67.0, 18.0, 6.2, 6.5, 980, 420, 'nonveg', 'high-protein'],
+  ['Kimchi (Fermented Cabbage)', 'Japanese & Korean', '1 bowl (100g)', 23, 1.6, 4.0, 0.3, 2.4, 1.8, 670, 90, 'vegan', ''],
+  ['Tteokbokki (Rice Cakes)', 'Japanese & Korean', '1 bowl (220g)', 340, 6.2, 68.0, 4.4, 2.2, 14.0, 1120, 240, 'vegan', ''],
+  ['Veg Gyoza (Pan-Fried)', 'Japanese & Korean', '5 pcs (150g)', 248, 6.4, 34.0, 9.2, 2.8, 2.4, 580, 220, 'vegan', ''],
+  ['Chicken Gyoza', 'Japanese & Korean', '5 pcs (150g)', 275, 14.2, 29.0, 11.4, 1.6, 2.0, 610, 250, 'nonveg', 'high-protein'],
+  ['Korean Fried Chicken', 'Japanese & Korean', '4 pcs (220g)', 490, 29.0, 28.0, 28.5, 1.4, 11.0, 1080, 290, 'nonveg', 'high-protein'],
+  ['Korean Cheese Corn Dog', 'Japanese & Korean', '1 pc (145g)', 385, 12.4, 41.0, 18.8, 1.8, 9.2, 690, 180, 'veg', ''],
+  ['Boba Milk Tea', 'Japanese & Korean', '1 tall (350ml)', 310, 3.8, 56.0, 8.2, 0.4, 42.0, 85, 220, 'veg', ''],
+  ['Iced Matcha Latte', 'Japanese & Korean', '1 tall (300ml)', 168, 6.4, 24.0, 5.2, 1.2, 21.0, 92, 240, 'veg', ''],
+
+  // 4. ITALIAN & CAFE (24)
+  ['Margherita Pizza Slice', 'Italian & Cafe', '1 med slice (95g)', 215, 8.8, 26.5, 8.2, 1.6, 2.4, 460, 65, 'veg', ''],
+  ['Farmhouse Pizza Slice', 'Italian & Cafe', '1 med slice (112g)', 242, 9.6, 28.8, 9.8, 2.4, 3.0, 520, 95, 'veg', ''],
+  ['Peppered Paneer Slice', 'Italian & Cafe', '1 med slice (115g)', 272, 12.0, 28.2, 12.2, 2.1, 2.9, 570, 95, 'veg', ''],
+  ['Pepperoni Pizza Slice', 'Italian & Cafe', '1 med slice (105g)', 295, 13.0, 26.0, 15.2, 1.5, 2.6, 680, 120, 'nonveg', 'high-protein'],
+  ['White Sauce Alfredo (Veg)', 'Italian & Cafe', '1 bowl (280g)', 485, 14.2, 54.0, 23.8, 3.2, 5.4, 820, 220, 'veg', ''],
+  ['White Sauce Alfredo (Chicken)', 'Italian & Cafe', '1 bowl (310g)', 565, 28.5, 53.0, 26.8, 3.0, 5.2, 890, 270, 'nonveg', 'high-protein'],
+  ['Red Sauce Arrabiata', 'Italian & Cafe', '1 bowl (280g)', 365, 10.8, 62.0, 8.2, 5.4, 7.8, 780, 190, 'vegan', ''],
+  ['Pesto Penne Pasta', 'Italian & Cafe', '1 bowl (280g)', 468, 12.8, 52.0, 23.4, 3.8, 3.2, 720, 260, 'veg', ''],
+  ['Pink Sauce Pasta', 'Italian & Cafe', '1 bowl (290g)', 435, 12.6, 57.0, 17.5, 4.2, 6.8, 810, 220, 'veg', ''],
+  ['Garlic Breadsticks', 'Italian & Cafe', '2 pcs (85g)', 235, 6.4, 32.0, 9.2, 1.8, 2.2, 440, 65, 'veg', ''],
+  ['Stuffed Garlic Bread (Half)', 'Italian & Cafe', '4 pcs (140g)', 395, 12.5, 48.0, 17.2, 2.6, 3.8, 760, 100, 'veg', ''],
+  ['Tomato Bruschetta', 'Italian & Cafe', '2 pcs (110g)', 195, 4.8, 28.0, 7.2, 2.6, 3.2, 340, 150, 'vegan', ''],
+  ['Cold Coffee (Sweet)', 'Italian & Cafe', '1 glass (300ml)', 235, 6.2, 34.0, 8.2, 0, 28.0, 88, 90, 'veg', 'hostel'],
+  ['Iced Americano', 'Italian & Cafe', '1 tall (300ml)', 10, 0.3, 2.0, 0, 0, 0, 12, 140, 'vegan', ''],
+  ['Cappuccino', 'Italian & Cafe', '1 cup (220ml)', 110, 5.4, 9.2, 5.8, 0, 8.4, 72, 160, 'veg', ''],
+  ['Cafe Latte', 'Italian & Cafe', '1 cup (250ml)', 142, 7.2, 11.6, 7.4, 0, 11.0, 96, 175, 'veg', ''],
+  ['Cafe Mocha', 'Italian & Cafe', '1 cup (260ml)', 240, 7.8, 32.0, 8.8, 1.2, 25.0, 112, 195, 'veg', ''],
+  ['Butter Croissant', 'Italian & Cafe', '1 pc (65g)', 268, 5.4, 29.5, 14.2, 1.5, 5.8, 240, 140, 'veg', ''],
+  ['Veg Grilled Sandwich', 'Italian & Cafe', '1 full (165g)', 355, 11.2, 39.0, 17.5, 3.6, 4.2, 680, 90, 'veg', 'hostel,tiffin'],
+  ['Club Sandwich (Veg)', 'Italian & Cafe', '1 full (210g)', 415, 11.2, 48.0, 19.5, 4.2, 5.4, 780, 120, 'veg', ''],
+  ['Walnut Brownie', 'Italian & Cafe', '1 pc (80g)', 355, 5.2, 39.0, 19.8, 2.6, 24.0, 185, 130, 'veg', ''],
+  ['Avocado Toast', 'Italian & Cafe', '1 slice (120g)', 245, 5.8, 24.0, 14.2, 6.2, 2.4, 340, 220, 'vegan', ''],
+  ['Mac & Cheese', 'Italian & Cafe', '1 bowl (270g)', 510, 18.2, 51.0, 25.8, 2.4, 6.2, 920, 250, 'veg', ''],
+  ['Veg Lasagna', 'Italian & Cafe', '1 slice (260g)', 440, 16.5, 42.0, 22.8, 4.4, 6.8, 860, 280, 'veg', ''],
+
+  // 5. FAST FOOD & CHAINS (24)
+  ["McDonald's McAloo Tikki", 'Fast Food & Chains', '1 burger (146g)', 353, 8.0, 50.0, 14.0, 4.2, 7.5, 620, 65, 'veg', ''],
+  ['McVeggie Burger', 'Fast Food & Chains', '1 burger (168g)', 402, 10.2, 54.0, 16.0, 4.8, 8.0, 780, 139, 'veg', ''],
+  ['McChicken Burger', 'Fast Food & Chains', '1 burger (173g)', 400, 15.0, 44.0, 18.0, 3.0, 7.0, 820, 139, 'nonveg', 'high-protein'],
+  ['McSpicy Chicken Burger', 'Fast Food & Chains', '1 burger (190g)', 495, 22.0, 46.0, 25.0, 3.2, 7.4, 1040, 199, 'nonveg', 'high-protein'],
+  ['McSpicy Paneer Burger', 'Fast Food & Chains', '1 burger (198g)', 615, 20.0, 54.0, 35.0, 3.8, 8.2, 1180, 199, 'veg', 'high-protein'],
+  ['Veg Maharaja Mac', 'Fast Food & Chains', '1 burger (285g)', 832, 22.0, 92.0, 41.0, 7.4, 12.5, 1680, 245, 'veg', ''],
+  ['French Fries (Small)', 'Fast Food & Chains', '1 pack (75g)', 225, 2.8, 29.5, 10.8, 2.6, 0.3, 195, 69, 'vegan', ''],
+  ['French Fries (Medium)', 'Fast Food & Chains', '1 pack (115g)', 335, 4.2, 44.0, 16.0, 4.0, 0.4, 290, 99, 'vegan', ''],
+  ['French Fries (Large)', 'Fast Food & Chains', '1 pack (155g)', 450, 5.6, 59.0, 21.5, 5.4, 0.6, 390, 129, 'vegan', ''],
+  ['Chicken McNuggets (6 pc)', 'Fast Food & Chains', '6 pcs (100g)', 272, 15.2, 16.5, 16.0, 1.2, 0.8, 560, 159, 'nonveg', 'high-protein'],
+  ['McFlurry Oreo', 'Fast Food & Chains', '1 regular (150g)', 310, 6.2, 48.0, 10.4, 0.8, 36.0, 145, 115, 'veg', ''],
+  ['BK Crispy Veg Burger', 'Fast Food & Chains', '1 burger (140g)', 340, 7.4, 46.0, 14.0, 3.6, 6.8, 610, 70, 'veg', ''],
+  ['BK Crispy Chicken Burger', 'Fast Food & Chains', '1 burger (148g)', 385, 14.5, 42.0, 17.8, 2.8, 6.4, 760, 99, 'nonveg', 'high-protein'],
+  ['BK Veg Whopper', 'Fast Food & Chains', '1 burger (265g)', 640, 16.0, 78.0, 29.0, 6.2, 11.4, 1180, 189, 'veg', ''],
+  ['BK Chicken Whopper', 'Fast Food & Chains', '1 burger (270g)', 660, 28.0, 56.0, 35.0, 4.2, 10.2, 1240, 209, 'nonveg', 'high-protein'],
+  ['KFC Zinger Burger', 'Fast Food & Chains', '1 burger (195g)', 485, 24.5, 42.0, 24.0, 2.8, 6.8, 1080, 209, 'nonveg', 'high-protein'],
+  ['KFC Hot Wings', 'Fast Food & Chains', '4 pcs (140g)', 390, 22.0, 18.0, 25.0, 1.0, 0.6, 860, 169, 'nonveg', 'high-protein'],
+  ['KFC Popcorn Chicken (Med)', 'Fast Food & Chains', '1 box (120g)', 365, 21.0, 22.0, 21.5, 1.4, 1.2, 820, 169, 'nonveg', 'high-protein'],
+  ['KFC Chicken Rice Bowl', 'Fast Food & Chains', '1 bowl (340g)', 520, 25.0, 64.0, 18.2, 2.8, 4.6, 1120, 199, 'nonveg', 'high-protein'],
+  ['Subway Veggie Delite (6")', 'Fast Food & Chains', '1 sub (200g)', 265, 9.2, 46.0, 4.2, 5.8, 6.4, 490, 190, 'vegan', ''],
+  ['Subway Paneer Tikka (6")', 'Fast Food & Chains', '1 sub (250g)', 455, 21.8, 50.0, 18.2, 5.4, 7.4, 940, 260, 'veg', 'high-protein'],
+  ['Subway Chicken Teriyaki (6")', 'Fast Food & Chains', '1 sub (260g)', 418, 28.4, 54.0, 9.2, 5.2, 12.4, 980, 290, 'nonveg', 'high-protein'],
+  ['Subway Roasted Chicken (6")', 'Fast Food & Chains', '1 sub (250g)', 365, 27.0, 45.0, 8.2, 5.0, 6.8, 760, 270, 'nonveg', 'high-protein'],
+  ['Taco Bell Crispy Taco (Veg)', 'Fast Food & Chains', '1 taco (115g)', 210, 5.2, 24.0, 10.4, 3.4, 2.2, 420, 99, 'veg', ''],
+
+  // 6. MEXICAN & MIDDLE EAST (16)
+  ['Chicken Shawarma Roll', 'Mexican & Middle East', '1 roll (220g)', 485, 26.5, 42.0, 23.2, 3.8, 3.6, 920, 120, 'nonveg', 'high-protein'],
+  ['Paneer Shawarma Roll', 'Mexican & Middle East', '1 roll (220g)', 515, 19.2, 44.0, 28.8, 4.2, 4.2, 890, 130, 'veg', 'high-protein'],
+  ['Falafel Shawarma Roll', 'Mexican & Middle East', '1 roll (230g)', 440, 12.8, 56.0, 18.2, 8.6, 4.4, 780, 140, 'vegan', ''],
+  ['Falafel Plate w/ Hummus', 'Mexican & Middle East', '1 plate (290g)', 485, 15.2, 54.0, 22.8, 10.4, 3.8, 820, 220, 'vegan', 'high-protein'],
+  ['Hummus w/ 1 Pita Bread', 'Mexican & Middle East', '100g + 1 pita', 345, 11.4, 46.0, 12.8, 6.2, 2.2, 540, 160, 'vegan', ''],
+  ['Veg Burrito Bowl', 'Mexican & Middle East', '1 bowl (360g)', 495, 14.2, 68.0, 18.5, 9.4, 4.8, 920, 240, 'veg', ''],
+  ['Chicken Burrito Bowl', 'Mexican & Middle East', '1 bowl (380g)', 545, 34.5, 58.0, 19.2, 8.6, 4.6, 860, 280, 'nonveg', 'high-protein'],
+  ['Chicken Quesadilla', 'Mexican & Middle East', '2 halves (230g)', 520, 29.0, 42.0, 26.2, 4.2, 3.4, 890, 250, 'nonveg', 'high-protein'],
+  ['Bean & Cheese Quesadilla', 'Mexican & Middle East', '2 halves (215g)', 465, 16.5, 48.0, 23.0, 6.8, 3.6, 840, 210, 'veg', 'high-protein'],
+  ['Soft Tacos (Veg)', 'Mexican & Middle East', '2 pcs (180g)', 310, 8.6, 42.0, 12.2, 6.2, 3.2, 580, 180, 'veg', ''],
+  ['Hard Shell Tacos (Chicken)', 'Mexican & Middle East', '2 pcs (180g)', 355, 20.4, 32.0, 16.2, 4.2, 2.6, 610, 220, 'nonveg', 'high-protein'],
+  ['Loaded Nachos w/ Cheese', 'Mexican & Middle East', '1 plate (185g)', 495, 11.2, 56.0, 25.4, 5.2, 4.8, 820, 220, 'veg', ''],
+  ['Fattoush Salad', 'Mexican & Middle East', '1 bowl (200g)', 195, 4.2, 21.0, 10.6, 4.4, 3.8, 420, 180, 'vegan', ''],
+  ['Guacamole', 'Mexican & Middle East', '3 tbsp (45g)', 72, 0.9, 3.8, 6.5, 3.0, 0.4, 140, 80, 'vegan', ''],
+  ['Tomato Salsa', 'Mexican & Middle East', '3 tbsp (45g)', 18, 0.7, 3.8, 0.1, 0.9, 2.2, 210, 30, 'vegan', ''],
+  ['Chicken Seekh Shawarma', 'Mexican & Middle East', '1 roll (220g)', 470, 25.0, 40.0, 23.0, 3.2, 3.4, 910, 130, 'nonveg', 'high-protein'],
+
+  // 7. NORTH INDIAN (48)
+  ['Roti / Chapati / Phulka', 'North Indian', '1 pc (35g)', 90, 2.9, 18.2, 0.7, 2.5, 0.2, 10, 6, 'vegan', 'budget,hostel,tiffin'],
+  ['Ghee Roti (1 tsp ghee)', 'North Indian', '1 pc (40g)', 135, 2.9, 18.2, 5.2, 2.5, 0.2, 12, 10, 'veg', 'budget,hostel,tiffin'],
+  ['Tandoori Roti', 'North Indian', '1 pc (60g)', 155, 4.8, 31.0, 1.2, 3.4, 0.4, 180, 15, 'vegan', 'budget'],
+  ['Rumali Roti', 'North Indian', '1 pc (60g)', 165, 4.9, 32.5, 1.5, 1.8, 0.4, 160, 20, 'vegan', 'budget'],
+  ['Plain Naan', 'North Indian', '1 pc (85g)', 245, 7.2, 43.0, 4.8, 2.1, 2.2, 390, 30, 'veg', 'budget'],
+  ['Butter Naan', 'North Indian', '1 pc (90g)', 285, 7.6, 44.0, 8.8, 2.2, 2.4, 420, 40, 'veg', ''],
+  ['Garlic Naan', 'North Indian', '1 pc (95g)', 305, 7.8, 45.0, 10.2, 2.4, 2.4, 440, 50, 'veg', ''],
+  ['Plain Kulcha', 'North Indian', '1 pc (85g)', 255, 6.8, 42.0, 6.4, 2.0, 2.1, 380, 35, 'veg', ''],
+  ['Bhatura (Fried)', 'North Indian', '1 pc (90g)', 295, 6.8, 38.0, 12.8, 1.8, 2.0, 340, 30, 'veg', 'budget'],
+  ['Poori / Puri', 'North Indian', '2 pcs (70g)', 238, 4.6, 28.0, 11.8, 2.8, 0.4, 190, 20, 'vegan', 'budget'],
+  ['Plain Tawa Paratha', 'North Indian', '1 pc (60g)', 196, 4.4, 27.5, 7.4, 3.1, 0.4, 180, 15, 'veg', 'budget,hostel,tiffin'],
+  ['Aloo Paratha', 'North Indian', '1 med (120g)', 290, 6.2, 41.0, 11.2, 4.2, 1.0, 390, 30, 'veg', 'budget,hostel,tiffin'],
+  ['Paneer Paratha', 'North Indian', '1 med (135g)', 345, 14.2, 36.0, 15.8, 3.6, 1.1, 420, 60, 'veg', 'high-protein,tiffin'],
+  ['Gobi Paratha', 'North Indian', '1 med (120g)', 248, 6.0, 35.0, 9.2, 4.5, 1.6, 360, 40, 'veg', 'tiffin'],
+  ['Methi Paratha', 'North Indian', '1 med (100g)', 215, 5.8, 32.0, 7.2, 4.4, 0.9, 310, 30, 'veg', 'budget,tiffin'],
+  ['Mooli Paratha', 'North Indian', '1 med (120g)', 235, 5.4, 34.0, 8.6, 4.2, 1.8, 340, 35, 'veg', 'tiffin'],
+  ['Egg Paratha', 'North Indian', '1 med (140g)', 318, 12.8, 34.0, 14.2, 2.8, 1.2, 390, 45, 'egg', 'high-protein,hostel'],
+  ['Keema Paratha', 'North Indian', '1 med (155g)', 385, 19.5, 34.0, 18.8, 2.8, 1.2, 460, 90, 'nonveg', 'high-protein'],
+  ['Dal Tadka (Toor)', 'North Indian', '1 katori (150g)', 148, 7.2, 19.0, 4.6, 4.5, 1.0, 390, 25, 'veg', 'budget,hostel,tiffin'],
+  ['Dal Fry', 'North Indian', '1 katori (150g)', 165, 7.4, 19.5, 6.2, 4.4, 1.2, 420, 35, 'veg', 'tiffin'],
+  ['Dal Makhani', 'North Indian', '1 katori (160g)', 285, 8.4, 24.0, 17.2, 5.6, 2.6, 560, 80, 'veg', ''],
+  ['Moong Dal (Yellow)', 'North Indian', '1 katori (150g)', 122, 7.8, 17.2, 2.4, 4.2, 0.8, 310, 20, 'veg', 'budget,hostel,tiffin'],
+  ['Rajma Masala', 'North Indian', '1 katori (150g)', 172, 8.1, 23.8, 4.9, 6.5, 1.8, 440, 35, 'vegan', 'hostel,tiffin'],
+  ['Chole / Chana Masala', 'North Indian', '1 katori (150g)', 188, 8.4, 25.2, 5.9, 6.8, 2.1, 490, 35, 'vegan', 'hostel,tiffin'],
+  ['Kadhi Pakora', 'North Indian', '1 katori (180g)', 178, 5.4, 16.2, 10.1, 2.1, 3.0, 490, 30, 'veg', 'budget'],
+  ['Palak Paneer', 'North Indian', '1 katori (160g)', 240, 12.2, 8.6, 17.2, 3.4, 1.8, 490, 80, 'veg', 'high-protein'],
+  ['Paneer Butter Masala', 'North Indian', '1 katori (180g)', 380, 14.2, 14.0, 29.8, 1.8, 5.8, 620, 110, 'veg', 'high-protein'],
+  ['Kadhai Paneer', 'North Indian', '1 katori (160g)', 275, 13.0, 10.2, 20.4, 2.6, 2.8, 520, 95, 'veg', 'high-protein'],
+  ['Shahi Paneer', 'North Indian', '1 katori (160g)', 310, 10.8, 13.2, 23.8, 1.5, 5.2, 560, 100, 'veg', ''],
+  ['Matar Paneer', 'North Indian', '1 katori (160g)', 225, 10.8, 13.2, 14.4, 3.4, 3.2, 490, 80, 'veg', 'tiffin'],
+  ['Paneer Bhurji', 'North Indian', '1 katori (120g)', 248, 14.8, 5.6, 18.4, 1.2, 1.8, 390, 65, 'veg', 'high-protein,hostel'],
+  ['Malai Kofta', 'North Indian', '1 katori (170g)', 340, 7.8, 22.4, 24.5, 2.8, 6.2, 590, 110, 'veg', ''],
+  ['Mix Veg Sabzi', 'North Indian', '1 katori (140g)', 132, 3.2, 14.0, 6.9, 3.9, 3.1, 380, 30, 'vegan', 'budget,hostel,tiffin'],
+  ['Bhindi Masala', 'North Indian', '1 katori (120g)', 106, 2.4, 10.5, 6.2, 3.8, 1.9, 340, 25, 'vegan', 'budget,tiffin'],
+  ['Aloo Gobi', 'North Indian', '1 katori (130g)', 128, 2.8, 16.2, 5.8, 3.2, 2.1, 360, 25, 'vegan', 'budget,hostel,tiffin'],
+  ['Jeera Aloo', 'North Indian', '1 katori (130g)', 155, 2.6, 22.0, 6.4, 2.8, 1.2, 340, 20, 'vegan', 'budget,hostel,tiffin'],
+  ['Baingan Bharta', 'North Indian', '1 katori (150g)', 118, 2.1, 11.8, 6.9, 4.2, 3.4, 370, 25, 'vegan', 'budget'],
+  ['Steamed White Rice', 'North Indian', '1 katori (150g)', 195, 3.9, 42.5, 0.4, 0.6, 0.1, 5, 10, 'vegan', 'budget,hostel,tiffin'],
+  ['Jeera Rice', 'North Indian', '1 katori (150g)', 228, 4.0, 40.2, 5.4, 0.9, 0.2, 280, 30, 'veg', 'budget,hostel'],
+  ['Veg / Peas Pulao', 'North Indian', '1 plate (220g)', 310, 6.8, 51.0, 8.5, 4.0, 1.8, 510, 60, 'veg', 'hostel,tiffin'],
+  ['Veg Biryani', 'North Indian', '1 plate (280g)', 415, 9.2, 64.0, 13.5, 4.8, 2.2, 720, 120, 'veg', ''],
+  ['Paneer Biryani', 'North Indian', '1 plate (300g)', 495, 17.5, 62.0, 19.8, 4.2, 2.4, 780, 150, 'veg', 'high-protein'],
+  ['Egg Biryani', 'North Indian', '1 plate (310g)', 480, 16.2, 62.0, 18.2, 3.6, 2.2, 760, 130, 'egg', 'high-protein'],
+  ['Chicken Biryani', 'North Indian', '1 plate (340g)', 521, 28.0, 58.0, 19.6, 3.4, 2.1, 860, 180, 'nonveg', 'high-protein'],
+  ['Mutton Biryani', 'North Indian', '1 plate (350g)', 615, 29.5, 59.0, 28.8, 3.2, 2.2, 920, 240, 'nonveg', 'high-protein'],
+  ['Boondi / Cucumber Raita', 'North Indian', '1 katori (120g)', 95, 4.0, 8.4, 5.0, 0.5, 4.8, 210, 20, 'veg', 'budget'],
+  ['Plain Curd / Dahi', 'North Indian', '1 katori (150g)', 94, 5.1, 6.9, 5.2, 0, 6.5, 60, 15, 'veg', 'budget,hostel'],
+  ['Moong Dal Khichdi', 'North Indian', '1 bowl (250g)', 265, 9.8, 45.0, 4.9, 5.2, 0.8, 420, 35, 'veg', 'hostel,tiffin'],
+
+  // 8. SOUTH INDIAN (29)
+  ['Idli (Steamed)', 'South Indian', '1 pc (50g)', 55, 1.8, 11.2, 0.3, 0.8, 0.2, 95, 10, 'vegan', 'budget,hostel,tiffin'],
+  ['Rava Idli', 'South Indian', '2 pcs (140g)', 215, 5.8, 34.0, 6.2, 2.2, 1.4, 380, 45, 'veg', 'tiffin'],
+  ['Thatte Idli', 'South Indian', '1 large (120g)', 142, 4.4, 28.5, 0.9, 1.8, 0.4, 210, 35, 'vegan', ''],
+  ['Plain Sada Dosa', 'South Indian', '1 dosa (90g)', 130, 3.4, 24.0, 2.2, 1.6, 0.6, 260, 35, 'vegan', ''],
+  ['Masala Dosa', 'South Indian', '1 dosa (220g)', 420, 8.2, 62.0, 15.2, 4.6, 2.6, 680, 65, 'vegan', ''],
+  ['Mysore Masala Dosa', 'South Indian', '1 dosa (235g)', 468, 8.8, 63.0, 19.8, 4.8, 3.2, 740, 80, 'veg', ''],
+  ['Rava Dosa', 'South Indian', '1 dosa (110g)', 210, 4.8, 32.0, 6.8, 2.0, 1.0, 360, 60, 'vegan', ''],
+  ['Onion Dosa', 'South Indian', '1 dosa (130g)', 195, 4.2, 30.0, 6.4, 2.4, 2.2, 340, 55, 'vegan', ''],
+  ['Podi Dosa (Ghee)', 'South Indian', '1 dosa (125g)', 285, 4.8, 29.0, 16.5, 2.6, 1.0, 420, 75, 'veg', ''],
+  ['Cheese Dosa', 'South Indian', '1 dosa (145g)', 330, 11.2, 29.0, 18.8, 1.8, 1.2, 540, 90, 'veg', ''],
+  ['Ghee Roast Dosa', 'South Indian', '1 dosa (115g)', 265, 3.8, 28.0, 15.2, 1.6, 0.8, 340, 70, 'veg', ''],
+  ['Neer Dosa', 'South Indian', '2 pcs (100g)', 124, 2.4, 26.0, 1.0, 1.2, 0.4, 180, 35, 'vegan', ''],
+  ['Set Dosa', 'South Indian', '2 pcs (140g)', 240, 6.2, 42.0, 5.2, 2.4, 1.2, 340, 50, 'vegan', ''],
+  ['Onion Uttapam', 'South Indian', '1 pc (160g)', 264, 6.8, 43.0, 7.1, 3.2, 2.8, 460, 55, 'vegan', ''],
+  ['Medu Vada', 'South Indian', '1 pc (55g)', 149, 3.6, 15.8, 8.1, 1.8, 0.4, 245, 20, 'vegan', 'budget'],
+  ['Ven Pongal', 'South Indian', '1 bowl (220g)', 318, 8.2, 44.0, 12.2, 2.8, 0.8, 460, 50, 'veg', ''],
+  ['Rava Upma', 'South Indian', '1 plate (180g)', 248, 5.8, 39.4, 7.4, 2.8, 1.8, 450, 30, 'veg', 'budget,hostel,tiffin'],
+  ['Vermicelli (Semiya) Upma', 'South Indian', '1 plate (180g)', 235, 5.2, 38.0, 6.8, 2.2, 1.6, 420, 30, 'veg', 'budget,hostel'],
+  ['Pesarattu (Moong Dosa)', 'South Indian', '1 dosa (100g)', 168, 8.2, 24.0, 4.2, 4.8, 1.2, 280, 45, 'vegan', ''],
+  ['Appam', 'South Indian', '2 pcs (100g)', 178, 3.2, 35.0, 2.6, 1.4, 2.2, 220, 40, 'vegan', ''],
+  ['Idiappam (String Hoppers)', 'South Indian', '3 pcs (120g)', 165, 3.0, 36.0, 0.8, 1.2, 0.4, 180, 40, 'vegan', ''],
+  ['Puttu (Steamed Rice)', 'South Indian', '1 cylinder (150g)', 245, 4.2, 48.0, 4.0, 2.4, 1.2, 190, 40, 'vegan', ''],
+  ['Sambar', 'South Indian', '1 katori (150ml)', 98, 4.1, 14.2, 2.6, 3.4, 2.2, 380, 15, 'vegan', 'budget,hostel'],
+  ['Coconut Chutney', 'South Indian', '2 tbsp (30g)', 68, 0.9, 2.8, 6.0, 1.8, 1.0, 140, 10, 'vegan', 'budget'],
+  ['Tomato Chutney', 'South Indian', '2 tbsp (30g)', 36, 0.7, 4.8, 1.6, 0.8, 2.2, 160, 10, 'vegan', 'budget'],
+  ['Curd Rice (Thayir Sadam)', 'South Indian', '1 bowl (220g)', 240, 6.5, 41.0, 5.4, 1.2, 3.1, 320, 40, 'veg', 'hostel,tiffin'],
+  ['Lemon Rice', 'South Indian', '1 plate (200g)', 285, 5.4, 44.0, 9.8, 2.6, 1.2, 420, 40, 'vegan', 'hostel,tiffin'],
+  ['Tamarind Rice', 'South Indian', '1 plate (200g)', 310, 5.6, 46.0, 11.4, 3.2, 3.8, 490, 45, 'vegan', 'tiffin'],
+  ['Rasam', 'South Indian', '1 bowl (200ml)', 42, 1.2, 7.2, 0.9, 1.6, 1.8, 340, 15, 'vegan', 'budget'],
+  ['Malabar Parotta', 'South Indian', '1 pc (90g)', 295, 5.8, 39.0, 12.8, 1.8, 1.2, 340, 25, 'veg', 'budget'],
+  ['Chicken 65', 'South Indian', '1 plate (180g)', 395, 29.0, 14.0, 24.5, 1.4, 2.4, 880, 190, 'nonveg', 'high-protein'],
+  ['Kerala Egg Roast', 'South Indian', '2 eggs (210g)', 275, 14.8, 10.4, 19.2, 2.2, 3.6, 520, 60, 'egg', 'high-protein'],
+
+  // 9. WEST & CENTRAL INDIAN (19)
+  ['Kanda Poha', 'West & Central', '1 plate (180g)', 250, 5.4, 42.0, 6.8, 3.2, 2.1, 410, 25, 'vegan', 'budget,hostel,tiffin'],
+  ['Indori Poha (w/ sev)', 'West & Central', '1 plate (195g)', 295, 5.8, 46.0, 9.6, 3.4, 4.8, 460, 25, 'vegan', 'budget'],
+  ['Sabudana Khichdi', 'West & Central', '1 plate (180g)', 318, 4.8, 54.0, 9.4, 1.9, 1.2, 390, 40, 'vegan', ''],
+  ['Sabudana Vada', 'West & Central', '2 pcs (110g)', 315, 3.8, 44.0, 13.8, 2.2, 1.4, 380, 40, 'vegan', ''],
+  ['Vada Pav', 'West & Central', '1 pc (145g)', 290, 6.2, 42.0, 10.8, 3.4, 2.6, 540, 20, 'vegan', 'budget,hostel'],
+  ['Misal Pav', 'West & Central', '1 plate (310g)', 465, 13.8, 61.0, 18.4, 8.2, 4.8, 920, 70, 'vegan', 'high-protein'],
+  ['Pav Bhaji (2 butter pav)', 'West & Central', '1 plate (320g)', 450, 10.2, 62.0, 18.2, 6.8, 6.4, 880, 90, 'veg', ''],
+  ['Khaman Dhokla', 'West & Central', '2 pcs (80g)', 148, 5.4, 22.4, 4.2, 2.2, 3.8, 390, 25, 'vegan', 'budget,tiffin'],
+  ['Khandvi', 'West & Central', '4 rolls (100g)', 162, 6.2, 18.0, 7.4, 2.4, 1.8, 360, 40, 'veg', ''],
+  ['Methi Thepla', 'West & Central', '2 pcs (90g)', 276, 7.6, 38.0, 10.2, 5.2, 1.6, 420, 25, 'veg', 'budget,hostel,tiffin'],
+  ['Fafda', 'West & Central', '50g plate', 245, 5.6, 26.0, 13.2, 2.4, 1.2, 340, 40, 'vegan', ''],
+  ['Kutchi Dabeli', 'West & Central', '1 pc (140g)', 315, 6.4, 46.0, 11.8, 3.8, 7.4, 520, 25, 'vegan', 'budget'],
+  ['Thalipeeth', 'West & Central', '1 pc (110g)', 235, 7.2, 34.0, 7.8, 5.4, 1.4, 380, 40, 'veg', 'tiffin'],
+  ['Dal Baati (1 baati)', 'West & Central', '1 serving (220g)', 420, 11.2, 49.0, 19.8, 6.4, 2.2, 560, 80, 'veg', ''],
+  ['Jowar Bhakri', 'West & Central', '1 pc (60g)', 152, 4.6, 30.5, 1.2, 4.6, 0.2, 12, 15, 'vegan', 'budget'],
+  ['Bajra Bhakri', 'West & Central', '1 pc (60g)', 160, 4.8, 29.8, 2.2, 4.4, 0.2, 12, 15, 'vegan', 'budget'],
+  ['Sev Tamatar Sabzi', 'West & Central', '1 katori (150g)', 195, 4.2, 21.0, 10.6, 3.2, 4.8, 490, 40, 'veg', 'tiffin'],
+  ['Undhiyu', 'West & Central', '1 katori (160g)', 210, 5.8, 22.0, 11.4, 5.8, 4.2, 440, 80, 'vegan', ''],
+  ['Kothimbir Vadi', 'West & Central', '4 pcs (110g)', 235, 6.8, 25.0, 11.8, 3.8, 1.4, 420, 45, 'vegan', ''],
+
+  // 10. EAST INDIAN (16)
+  ['Luchi (Bengali Puri)', 'East Indian', '2 pcs (70g)', 248, 4.8, 28.0, 13.2, 1.2, 0.6, 210, 25, 'veg', 'budget'],
+  ['Alur Dom (Potato Curry)', 'East Indian', '1 katori (160g)', 175, 3.2, 24.0, 7.6, 3.4, 2.6, 420, 30, 'vegan', 'budget'],
+  ['Veg Kathi Roll', 'East Indian', '1 roll (190g)', 365, 8.2, 46.0, 16.2, 4.8, 4.2, 680, 70, 'veg', 'hostel'],
+  ['Egg Kathi Roll', 'East Indian', '1 roll (195g)', 385, 13.8, 43.0, 17.5, 3.4, 3.6, 690, 60, 'egg', 'high-protein,hostel'],
+  ['Paneer Kathi Roll', 'East Indian', '1 roll (220g)', 465, 18.5, 44.0, 23.8, 4.0, 4.2, 740, 110, 'veg', 'high-protein'],
+  ['Chicken Kathi Roll', 'East Indian', '1 roll (220g)', 440, 24.5, 42.0, 19.2, 3.6, 3.8, 780, 120, 'nonveg', 'high-protein'],
+  ['Jhalmuri', 'East Indian', '1 bowl (100g)', 215, 5.4, 34.0, 6.8, 3.2, 1.8, 460, 20, 'vegan', 'budget,hostel'],
+  ['Ghugni (Yellow Peas)', 'East Indian', '1 bowl (180g)', 195, 9.2, 28.0, 4.8, 6.8, 2.6, 440, 25, 'vegan', 'budget,hostel'],
+  ['Litti Chokha', 'East Indian', '2 pcs (260g)', 465, 13.2, 64.0, 17.5, 8.8, 2.4, 560, 60, 'veg', 'high-protein'],
+  ['Sattu Paratha', 'East Indian', '1 med (125g)', 295, 10.4, 41.0, 9.8, 5.6, 1.0, 380, 30, 'veg', 'budget,hostel,tiffin'],
+  ['Roasted Sattu Drink', 'East Indian', '1 glass (300ml)', 118, 6.8, 19.4, 1.7, 3.6, 0.5, 190, 15, 'vegan', 'budget,hostel'],
+  ['Machher Jhol (Fish Curry)', 'East Indian', '1 katori (180g)', 218, 21.5, 4.8, 12.6, 1.0, 1.4, 480, 110, 'nonveg', 'high-protein'],
+  ['Shorshe Ilish (Hilsa)', 'East Indian', '1 steak + gravy', 340, 22.0, 3.2, 26.8, 0.8, 1.0, 460, 240, 'nonveg', 'high-protein'],
+  ['Kosha Mangsho (Mutton)', 'East Indian', '1 katori (180g)', 365, 25.0, 8.4, 25.8, 1.4, 2.4, 620, 220, 'nonveg', 'high-protein'],
+  ['Prawn Malai Curry', 'East Indian', '1 katori (180g)', 295, 21.0, 7.6, 20.4, 1.4, 2.8, 580, 260, 'nonveg', 'high-protein'],
+  ['Chhena Poda (Sweet)', 'East Indian', '1 slice (80g)', 235, 8.4, 28.0, 10.2, 0.2, 22.0, 65, 60, 'veg', ''],
+
+  // 11. STREET & CHAAT (20)
+  ['Pani Puri / Golgappa', 'Street & Chaat', '6 pcs (140g)', 220, 4.0, 38.0, 5.6, 2.8, 4.2, 720, 30, 'vegan', 'budget'],
+  ['Dahi Puri', 'Street & Chaat', '6 pcs (180g)', 318, 7.2, 44.0, 12.5, 3.2, 10.4, 690, 50, 'veg', ''],
+  ['Sev Puri', 'Street & Chaat', '6 pcs (170g)', 345, 6.4, 43.0, 16.2, 3.6, 6.8, 640, 45, 'vegan', ''],
+  ['Bhel Puri', 'Street & Chaat', '1 plate (150g)', 224, 4.6, 39.5, 5.4, 3.6, 4.5, 580, 30, 'vegan', 'budget'],
+  ['Aloo Tikki Chaat', 'Street & Chaat', '1 plate (210g)', 395, 7.2, 49.0, 18.5, 4.8, 8.4, 760, 60, 'veg', ''],
+  ['Papdi Chaat', 'Street & Chaat', '1 plate (190g)', 365, 7.8, 46.0, 16.8, 3.8, 9.2, 710, 60, 'veg', ''],
+  ['Raj Kachori', 'Street & Chaat', '1 large (280g)', 520, 11.4, 68.0, 22.8, 6.2, 14.5, 920, 90, 'veg', ''],
+  ['Samosa (Potato)', 'Street & Chaat', '1 pc (85g)', 185, 3.8, 22.5, 9.2, 2.2, 1.2, 360, 15, 'vegan', 'budget,hostel'],
+  ['Samosa Chaat', 'Street & Chaat', '1 plate (210g)', 385, 7.4, 48.0, 18.0, 4.4, 8.2, 740, 50, 'veg', ''],
+  ['Dal / Pyaaz Kachori', 'Street & Chaat', '1 pc (90g)', 285, 5.8, 31.0, 15.2, 2.6, 1.6, 440, 25, 'vegan', 'budget'],
+  ['Bread Pakora', 'Street & Chaat', '1 large (125g)', 315, 6.8, 34.0, 16.8, 2.8, 2.2, 520, 25, 'veg', 'budget,hostel'],
+  ['Paneer Pakora', 'Street & Chaat', '4 pcs (130g)', 355, 14.8, 22.0, 23.2, 2.0, 1.4, 480, 70, 'veg', 'high-protein'],
+  ['Onion Pakora / Bhaji', 'Street & Chaat', '4 pcs (100g)', 255, 4.4, 26.0, 14.8, 2.6, 3.4, 420, 30, 'vegan', 'budget'],
+  ['Bun Maska', 'Street & Chaat', '1 bun (95g)', 310, 6.2, 39.0, 14.2, 1.6, 7.8, 320, 30, 'veg', 'budget,hostel'],
+  ['Anda Bhurji + 2 Pav', 'Street & Chaat', '1 plate (220g)', 440, 18.2, 48.0, 19.8, 3.4, 4.8, 720, 60, 'egg', 'high-protein,hostel'],
+  ['Chole Bhature (2 bhature)', 'Street & Chaat', '1 plate (340g)', 650, 17.0, 82.0, 28.5, 9.0, 4.2, 980, 90, 'veg', 'high-protein'],
+  ['Chole Kulche (2 kulche)', 'Street & Chaat', '1 plate (300g)', 485, 15.4, 72.0, 15.2, 8.2, 4.0, 860, 70, 'veg', 'high-protein'],
+  ['Double Egg Roll', 'Street & Chaat', '1 roll (220g)', 460, 19.2, 44.0, 22.8, 3.2, 3.6, 780, 75, 'egg', 'high-protein,hostel'],
+  ['Masala Sweet Corn Cup', 'Street & Chaat', '1 cup (140g)', 185, 4.4, 28.0, 6.4, 3.2, 6.8, 360, 40, 'veg', ''],
+  ['Roasted Bhutta (Corn)', 'Street & Chaat', '1 cob (120g)', 135, 4.2, 26.0, 1.8, 3.8, 4.2, 180, 20, 'vegan', 'budget'],
+
+  // 12. NON-VEG & TANDOOR (20)
+  ['Boiled Whole Egg', 'Non-Veg & Tandoor', '1 large (50g)', 78, 6.3, 0.6, 5.3, 0, 0.3, 62, 8, 'egg', 'budget,hostel'],
+  ['Boiled Egg Whites', 'Non-Veg & Tandoor', '4 whites (132g)', 68, 14.4, 0.9, 0.2, 0, 0.8, 218, 28, 'egg', 'budget,hostel,high-protein'],
+  ['2-Egg Masala Omelette', 'Non-Veg & Tandoor', '1 omelette (130g)', 210, 13.4, 3.2, 16.0, 0.8, 1.4, 380, 25, 'egg', 'budget,hostel,high-protein'],
+  ['Cheese Omelette (2 egg)', 'Non-Veg & Tandoor', '1 omelette (145g)', 295, 18.2, 3.0, 23.0, 0.4, 1.2, 520, 45, 'egg', 'high-protein'],
+  ['Scrambled Eggs (2 egg)', 'Non-Veg & Tandoor', '1 bowl (120g)', 198, 12.8, 1.8, 15.2, 0, 1.0, 290, 25, 'egg', 'budget,hostel,high-protein'],
+  ['Half Fry Egg (Sunny Side)', 'Non-Veg & Tandoor', '2 eggs (110g)', 195, 12.6, 0.8, 15.6, 0, 0.4, 240, 22, 'egg', 'budget,hostel,high-protein'],
+  ['Egg Curry (2 eggs)', 'Non-Veg & Tandoor', '1 bowl (210g)', 258, 14.8, 8.2, 18.4, 1.9, 2.6, 520, 45, 'egg', 'high-protein,hostel'],
+  ['Grilled Chicken Breast', 'Non-Veg & Tandoor', '100g cooked', 165, 31.0, 0, 3.6, 0, 0, 180, 60, 'nonveg', 'high-protein,hostel'],
+  ['Grilled Chicken Thigh', 'Non-Veg & Tandoor', '100g cooked', 209, 26.0, 0, 10.9, 0, 0, 190, 55, 'nonveg', 'high-protein'],
+  ['Butter Chicken', 'Non-Veg & Tandoor', '1 katori (180g)', 420, 22.0, 12.0, 31.5, 1.4, 5.2, 720, 160, 'nonveg', 'high-protein'],
+  ['Chicken Tikka (6 pcs)', 'Non-Veg & Tandoor', '6 pcs (140g)', 248, 35.5, 4.8, 9.6, 0.6, 1.6, 680, 160, 'nonveg', 'high-protein'],
+  ['Chicken Malai Tikka', 'Non-Veg & Tandoor', '6 pcs (150g)', 335, 31.0, 5.2, 21.2, 0.4, 1.8, 690, 190, 'nonveg', 'high-protein'],
+  ['Tandoori Chicken (Quarter)', 'Non-Veg & Tandoor', '1 leg+thigh (170g)', 285, 32.0, 4.2, 15.2, 0.5, 1.4, 710, 150, 'nonveg', 'high-protein'],
+  ['Chicken Seekh Kebab', 'Non-Veg & Tandoor', '2 skewers (140g)', 265, 25.0, 4.8, 16.0, 1.0, 1.4, 620, 140, 'nonveg', 'high-protein'],
+  ['Home-Style Chicken Curry', 'Non-Veg & Tandoor', '1 katori (180g)', 248, 24.5, 6.4, 13.8, 1.4, 1.8, 540, 90, 'nonveg', 'high-protein'],
+  ['Kadhai Chicken', 'Non-Veg & Tandoor', '1 katori (180g)', 295, 25.0, 8.4, 18.2, 2.2, 2.6, 590, 140, 'nonveg', 'high-protein'],
+  ['Chicken Korma', 'Non-Veg & Tandoor', '1 katori (180g)', 365, 22.8, 10.4, 26.2, 1.6, 3.8, 610, 160, 'nonveg', 'high-protein'],
+  ['Fish Tikka', 'Non-Veg & Tandoor', '6 pcs (140g)', 225, 28.0, 4.2, 10.4, 0.5, 1.2, 540, 200, 'nonveg', 'high-protein'],
+  ['Mutton Rogan Josh', 'Non-Veg & Tandoor', '1 katori (180g)', 340, 24.0, 7.2, 24.0, 1.4, 2.0, 620, 210, 'nonveg', 'high-protein'],
+  ['Butter Garlic Prawns', 'Non-Veg & Tandoor', '1 plate (150g)', 245, 24.0, 3.2, 15.0, 0.4, 0.8, 560, 260, 'nonveg', 'high-protein'],
+
+  // 13. DRINKS & DESSERTS (28)
+  ['Cutting Chai (Sugar)', 'Drinks & Desserts', '1 small (90ml)', 48, 1.1, 7.2, 1.6, 0, 6.0, 14, 10, 'veg', 'budget,hostel'],
+  ['Masala Chai (Sugar)', 'Drinks & Desserts', '1 cup (150ml)', 78, 1.8, 11.6, 2.6, 0, 9.8, 22, 12, 'veg', 'budget,hostel'],
+  ['Ginger Tea (No Sugar)', 'Drinks & Desserts', '1 cup (150ml)', 38, 1.8, 2.6, 2.4, 0, 2.4, 22, 12, 'veg', 'budget,hostel'],
+  ['Black Coffee', 'Drinks & Desserts', '1 cup (200ml)', 4, 0.2, 0.5, 0, 0, 0, 5, 10, 'vegan', 'budget,hostel'],
+  ['Green Tea', 'Drinks & Desserts', '1 cup (200ml)', 2, 0, 0.3, 0, 0, 0, 2, 10, 'vegan', 'budget,hostel'],
+  ['Cold Brew Coffee', 'Drinks & Desserts', '1 tall (300ml)', 15, 0.4, 2.8, 0, 0, 0, 18, 180, 'vegan', ''],
+  ['Chaas / Buttermilk', 'Drinks & Desserts', '1 glass (250ml)', 46, 2.5, 3.8, 2.2, 0, 3.4, 320, 15, 'veg', 'budget,hostel'],
+  ['Sweet Lassi', 'Drinks & Desserts', '1 glass (250ml)', 218, 5.4, 34.5, 6.5, 0, 31.0, 75, 40, 'veg', ''],
+  ['Salted Lassi', 'Drinks & Desserts', '1 glass (250ml)', 125, 5.2, 11.2, 6.4, 0, 8.2, 340, 35, 'veg', ''],
+  ['Mango Lassi', 'Drinks & Desserts', '1 glass (250ml)', 248, 5.6, 41.0, 6.8, 1.2, 36.0, 78, 60, 'veg', ''],
+  ['Banana Shake (Milk)', 'Drinks & Desserts', '1 glass (300ml)', 275, 8.8, 42.0, 8.2, 3.0, 28.0, 115, 40, 'veg', 'hostel'],
+  ['Mango Milkshake', 'Drinks & Desserts', '1 glass (300ml)', 290, 7.6, 48.0, 7.8, 2.2, 39.0, 110, 60, 'veg', ''],
+  ['Chocolate Shake', 'Drinks & Desserts', '1 glass (300ml)', 340, 8.2, 52.0, 11.2, 1.8, 42.0, 145, 80, 'veg', ''],
+  ['Sugarcane Juice', 'Drinks & Desserts', '1 glass (250ml)', 180, 0.2, 45.0, 0, 0, 41.0, 25, 20, 'vegan', 'budget'],
+  ['Nariyal Pani (Coconut Water)', 'Drinks & Desserts', '1 glass (250ml)', 48, 1.7, 9.8, 0.5, 2.4, 6.5, 105, 45, 'vegan', ''],
+  ['Nimbu Pani (Sweet)', 'Drinks & Desserts', '1 glass (250ml)', 58, 0.2, 15.2, 0, 0.2, 14.0, 210, 15, 'vegan', 'budget,hostel'],
+  ['Jaljeera', 'Drinks & Desserts', '1 glass (250ml)', 28, 0.4, 6.2, 0.1, 0.4, 4.0, 380, 15, 'vegan', 'budget'],
+  ['Rooh Afza Sharbat', 'Drinks & Desserts', '1 glass (250ml)', 112, 0, 28.0, 0, 0, 27.0, 18, 20, 'vegan', 'budget'],
+  ['Coke / Thums Up', 'Drinks & Desserts', '300ml can', 132, 0, 33.0, 0, 0, 33.0, 32, 40, 'vegan', ''],
+  ['Coke Zero', 'Drinks & Desserts', '300ml can', 1, 0, 0, 0, 0, 0, 35, 40, 'vegan', ''],
+  ['Gulab Jamun', 'Drinks & Desserts', '1 pc (50g)', 155, 2.4, 24.5, 5.4, 0.2, 19.0, 28, 25, 'veg', 'budget'],
+  ['Rasmalai', 'Drinks & Desserts', '1 pc (65g)', 175, 4.2, 21.0, 8.2, 0, 17.0, 45, 45, 'veg', ''],
+  ['Rasgulla', 'Drinks & Desserts', '1 pc (50g)', 115, 2.2, 23.0, 1.6, 0, 20.0, 20, 25, 'veg', 'budget'],
+  ['Mishti Doi', 'Drinks & Desserts', '1 cup (100g)', 155, 4.2, 21.0, 6.2, 0, 18.0, 52, 40, 'veg', ''],
+  ['Jalebi', 'Drinks & Desserts', '2 pcs (60g)', 210, 1.4, 34.0, 7.6, 0.2, 24.0, 18, 25, 'veg', 'budget'],
+  ['Gajar ka Halwa', 'Drinks & Desserts', '1 katori (120g)', 295, 5.2, 36.0, 14.8, 2.4, 26.0, 68, 70, 'veg', ''],
+  ['Rice Kheer', 'Drinks & Desserts', '1 katori (140g)', 215, 5.4, 32.0, 7.4, 0.4, 22.0, 64, 45, 'veg', ''],
+  ['Kulfi (Malai)', 'Drinks & Desserts', '1 stick (70g)', 195, 4.2, 22.0, 10.2, 0, 18.0, 52, 40, 'veg', ''],
+
+  // 14. FITNESS & HOSTEL ESSENTIALS (34)
+  ['Whey Protein', 'Fitness & Hostel', '1 scoop (30g)', 120, 24.0, 2.5, 1.5, 0, 1.0, 120, 65, 'veg', 'hostel,high-protein'],
+  ['Mass Gainer Shake', 'Fitness & Hostel', '1 serving (130g)', 500, 25.0, 92.0, 3.8, 2.0, 18.0, 240, 110, 'veg', 'hostel,high-protein'],
+  ['Rolled Oats (Dry)', 'Fitness & Hostel', '50g dry', 190, 6.8, 33.5, 3.5, 5.0, 0.5, 2, 12, 'vegan', 'budget,hostel'],
+  ['Masala Oats (Cooked)', 'Fitness & Hostel', '1 bowl (220g)', 176, 5.4, 28.5, 4.1, 4.2, 1.6, 480, 20, 'vegan', 'budget,hostel'],
+  ['Overnight Oats (w/ PB & Milk)', 'Fitness & Hostel', '1 jar (300g)', 395, 15.8, 46.0, 16.5, 6.8, 12.4, 130, 45, 'veg', 'hostel,high-protein'],
+  ['Peanut Butter (Unsweetened)', 'Fitness & Hostel', '1 tbsp (16g)', 94, 4.1, 3.2, 8.0, 1.3, 1.0, 15, 8, 'vegan', 'budget,hostel'],
+  ['Soaked Almonds (Badam)', 'Fitness & Hostel', '10 pcs (12g)', 70, 2.6, 2.6, 6.0, 1.5, 0.5, 0, 12, 'vegan', 'budget,hostel'],
+  ['Walnuts (Akhrot)', 'Fitness & Hostel', '5 halves (17g)', 112, 2.6, 2.3, 11.1, 1.1, 0.4, 0, 22, 'vegan', 'budget,hostel'],
+  ['Cashews (Kaju)', 'Fitness & Hostel', '10 pcs (16g)', 92, 2.9, 4.8, 7.2, 0.5, 0.9, 2, 18, 'vegan', 'budget,hostel'],
+  ['Roasted Peanuts', 'Fitness & Hostel', '30g handful', 174, 7.2, 6.1, 14.6, 2.4, 1.2, 140, 8, 'vegan', 'budget,hostel'],
+  ['Roasted Chana (Bhuna)', 'Fitness & Hostel', '30g handful', 108, 6.2, 17.8, 1.6, 4.5, 1.0, 20, 6, 'vegan', 'budget,hostel'],
+  ['Roasted Makhana', 'Fitness & Hostel', '30g bowl', 106, 2.9, 21.5, 0.6, 2.2, 0.2, 120, 25, 'vegan', 'budget,hostel'],
+  ['Low-Fat Paneer', 'Fitness & Hostel', '100g', 180, 22.0, 3.4, 8.6, 0, 1.2, 42, 65, 'veg', 'hostel,high-protein'],
+  ['Full-Fat Paneer', 'Fitness & Hostel', '100g', 300, 18.0, 3.2, 24.0, 0, 1.0, 36, 48, 'veg', 'hostel,high-protein'],
+  ['Firm Tofu', 'Fitness & Hostel', '100g', 144, 15.8, 3.2, 8.5, 2.0, 0.6, 14, 40, 'vegan', 'high-protein'],
+  ['Boiled Soya Chunks', 'Fitness & Hostel', '45g dry equiv', 155, 23.4, 14.8, 0.2, 5.8, 0.2, 9, 10, 'vegan', 'budget,hostel,high-protein'],
+  ['Moong Sprouts Chaat', 'Fitness & Hostel', '1 katori (150g)', 126, 8.6, 21.5, 0.8, 5.4, 2.6, 240, 18, 'vegan', 'budget,hostel'],
+  ['Greek Yogurt / Hung Curd', 'Fitness & Hostel', '150g cup', 138, 14.2, 6.2, 6.2, 0, 5.4, 64, 60, 'veg', 'hostel,high-protein'],
+  ['Brown / Multigrain Bread', 'Fitness & Hostel', '2 slices (60g)', 152, 5.8, 28.0, 2.0, 4.2, 2.4, 260, 10, 'vegan', 'budget,hostel,tiffin'],
+  ['White Bread', 'Fitness & Hostel', '2 slices (55g)', 145, 4.4, 27.5, 1.8, 1.2, 2.8, 280, 8, 'vegan', 'budget,hostel'],
+  ['Banana (Kela)', 'Fitness & Hostel', '1 med (118g)', 105, 1.3, 27.0, 0.4, 3.1, 14.4, 1, 6, 'vegan', 'budget,hostel'],
+  ['Apple (Seb)', 'Fitness & Hostel', '1 med (150g)', 78, 0.4, 20.7, 0.3, 3.6, 15.6, 2, 25, 'vegan', 'budget,hostel'],
+  ['Orange (Santra)', 'Fitness & Hostel', '1 med (130g)', 62, 1.2, 15.4, 0.2, 3.1, 12.2, 0, 15, 'vegan', 'budget,hostel'],
+  ['Guava (Amrood)', 'Fitness & Hostel', '1 med (120g)', 82, 3.1, 17.2, 1.1, 6.5, 10.7, 2, 15, 'vegan', 'budget,hostel'],
+  ['Papaya (Papita)', 'Fitness & Hostel', '1 bowl (150g)', 64, 0.7, 16.2, 0.4, 2.6, 11.7, 12, 20, 'vegan', 'budget,hostel'],
+  ['Mango (Aam)', 'Fitness & Hostel', '1 cup (165g)', 99, 1.4, 24.8, 0.6, 2.6, 22.5, 2, 30, 'vegan', 'budget'],
+  ['Pomegranate (Anar)', 'Fitness & Hostel', '1 cup (150g)', 124, 2.5, 28.0, 1.8, 6.0, 20.5, 4, 40, 'vegan', ''],
+  ['Watermelon (Tarbooz)', 'Fitness & Hostel', '1 bowl (200g)', 60, 1.2, 15.2, 0.3, 0.8, 12.4, 2, 15, 'vegan', 'budget,hostel'],
+  ['Dates (Khajoor)', 'Fitness & Hostel', '3 pcs (24g)', 68, 0.5, 18.0, 0.1, 1.9, 15.8, 0, 12, 'vegan', 'budget,hostel'],
+  ['Chia Seeds', 'Fitness & Hostel', '1 tbsp (12g)', 58, 2.0, 5.0, 3.7, 4.1, 0, 2, 10, 'vegan', 'budget,hostel'],
+  ['Toned Milk', 'Fitness & Hostel', '1 glass (250ml)', 148, 7.8, 12.0, 7.5, 0, 12.0, 112, 17, 'veg', 'budget,hostel'],
+  ['Full Cream Milk', 'Fitness & Hostel', '1 glass (250ml)', 218, 8.0, 11.8, 15.5, 0, 11.8, 110, 20, 'veg', 'budget,hostel'],
+  ['Sattu Protein Shake', 'Fitness & Hostel', '1 glass (350ml)', 185, 11.0, 31.0, 2.6, 5.8, 1.2, 190, 20, 'vegan', 'budget,hostel,high-protein'],
+  ['Paneer Sandwich', 'Fitness & Hostel', '1 full (175g)', 375, 18.2, 34.0, 18.5, 3.8, 3.2, 540, 50, 'veg', 'hostel,high-protein,tiffin']
+];
+
+const HYDRATED_FOODS = RAW_FOODS.map((t, i) => ({
+  id: 'f_' + i,
+  name: t[0], category: t[1], servingLabel: t[2],
+  calories: t[3], protein: t[4], carbs: t[5], fat: t[6],
+  fiber: t[7], sugar: t[8], sodium: t[9], priceINR: t[10],
+  diet: t[11], tags: t[12] ? t[12].split(',') : []
+}));
+
+const SYNONYMS = {
+  golgappa: 'pani puri', golgappe: 'pani puri', puchka: 'pani puri',
+  ramyun: 'ramen', noodles: 'chowmein', ramen: 'ramyun',
+  momo: 'momo', dumpling: 'momo', dumplings: 'momo',
+  chapati: 'roti', phulka: 'roti', curd: 'dahi', yogurt: 'curd',
+  shwarma: 'shawarma', shawarma: 'shawarma', anda: 'egg', eggs: 'egg',
+  chai: 'tea', coke: 'coke', pepsi: 'coke', idly: 'idli'
+};
+
+/*************************************************************************
+ * 3. STATE & PERSISTENCE (localStorage)
+ *************************************************************************/
+const STORAGE_KEY = 'thalitrack_v3_2026';
+
+function getTodayISO() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+}
+function shiftDateISO(iso, delta) {
+  const d = new Date(iso + 'T12:00:00');
+  d.setDate(d.getDate() + delta);
+  return d.toISOString().split('T')[0];
+}
+function formatDateLabel(iso) {
+  const t = getTodayISO();
+  if (iso === t) return 'Today';
+  if (iso === shiftDateISO(t, -1)) return 'Yesterday';
+  if (iso === shiftDateISO(t, 1)) return 'Tomorrow';
+  return new Date(iso + 'T12:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+function nowTimeLabel() {
+  return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+}
+
+const DEFAULT_STATE = {
+  activeTab: 'today',
+  selectedDate: getTodayISO(),
+  darkMode: false,
+  expandMicros: false,
+  aiConfig: {
+    apiKey: '',
+    model: 'gemini-3.5-flash-lite',
+    customModelId: '',
+    autoFallback: true,
+    status: 'not_connected', // not_connected | saved_untested | connected | error
+    lastSavedAt: '',
+    lastTestedAt: '',
+    lastLatencyMs: null,
+    lastModelUsed: '',
+    lastError: ''
+  },
+  profile: {
+    name: 'Aarav',
+    age: 21,
+    sex: 'male',
+    heightCm: 173,
+    weightKg: 60.0,
+    targetWeightKg: 65.0,
+    activity: 1.55,
+    bodyType: 'ectomorph', // ectomorph | mesomorph | endomorph | balanced
+    role: 'student',       // student | professional | homemaker
+    diet: 'all',
+    dailyBudgetINR: 300
+  },
+  goalPlan: { paceKey: 'steady', dailyDelta: 500, weeks: 10 },
+  mealLogsByDate: {},
+  waterByDate: {},
+  savedFoods: [],
+  weightHistory: [
+    { date: shiftDateISO(getTodayISO(), -14), kg: 59.2 },
+    { date: shiftDateISO(getTodayISO(), -7), kg: 59.6 },
+    { date: getTodayISO(), kg: 60.0 }
+  ],
+  coachChat: [
+    {
+      role: 'assistant',
+      text: "Hey! I'm your ThaliTrack AI Coach. Connect your free Gemini key (top-right AI pill) for live coaching, or use me offline anytime for Indian meal swaps & macro guidance!"
+    }
+  ],
+  menuFilters: { query: '', category: 'All', diet: 'all', tag: 'all', targetSlot: 'lunch' },
+  scanState: {
+    targetSlot: 'lunch',
+    imageDataUrl: null,
+    imageBase64: null,
+    textInput: '',
+    isScanning: false,
+    results: [],
+    notes: '',
+    modelUsed: '',
+    error: '',
+    // Voice-assisted meal logging state
+    voiceMode: 'speech',      // 'speech' (Web Speech API) | 'audio' (MediaRecorder -> Gemini Audio)
+    voiceLang: 'en-IN',       // 'en-IN' | 'hi-IN'
+    voiceAutoEstimate: true,
+    isListening: false,
+    voiceSeconds: 0,
+    voiceInterim: '',
+    voiceHeard: '',
+    voiceAudioUrl: null,
+    voiceAudioBase64: null,
+    voiceAudioMime: 'audio/mp4',
+    voiceError: ''
+  }
+};
+
+let state = loadState();
+let showApiKeyText = false;
+let isTestingAI = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const p = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_STATE),
+      ...p,
+      aiConfig: { ...DEFAULT_STATE.aiConfig, ...(p.aiConfig || {}) },
+      profile: { ...DEFAULT_STATE.profile, ...(p.profile || {}) },
+      goalPlan: { ...DEFAULT_STATE.goalPlan, ...(p.goalPlan || {}) },
+      menuFilters: { ...DEFAULT_STATE.menuFilters, ...(p.menuFilters || {}) },
+      scanState: { ...DEFAULT_STATE.scanState, isScanning: false, isListening: false, voiceSeconds: 0 },
+      selectedDate: getTodayISO(),
+      activeTab: 'today'
+    };
+  } catch { return structuredClone(DEFAULT_STATE); }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      darkMode: state.darkMode,
+      aiConfig: state.aiConfig,
+      profile: state.profile,
+      goalPlan: state.goalPlan,
+      mealLogsByDate: state.mealLogsByDate,
+      waterByDate: state.waterByDate,
+      savedFoods: state.savedFoods,
+      weightHistory: state.weightHistory,
+      coachChat: state.coachChat.slice(-30)
+    }));
+  } catch (e) { console.warn('Save failed:', e); }
+}
+
+function applyTheme() { document.documentElement.classList.toggle('dark', !!state.darkMode); }
+function getAllFoods() { return [...state.savedFoods, ...HYDRATED_FOODS]; }
+function ensureDateLog(iso) {
+  if (!state.mealLogsByDate[iso]) state.mealLogsByDate[iso] = { breakfast: [], lunch: [], dinner: [], snacks: [] };
+  return state.mealLogsByDate[iso];
+}
+function getEffectiveModel() {
+  if (state.aiConfig.model === 'custom') return (state.aiConfig.customModelId || '').trim() || 'gemini-3.5-flash-lite';
+  return state.aiConfig.model || 'gemini-3.5-flash-lite';
+}
+
+/*************************************************************************
+ * 4. GEMINI 2026 API CLIENT (x-goog-api-key, thought filter, fallback)
+ *************************************************************************/
+function extractJsonClean(str) {
+  if (!str) return '';
+  const t = str.trim();
+  // Build the triple-backtick fence dynamically so literal fences never break script/markdown parsers
+  const fence = String.fromCharCode(96, 96, 96);
+  if (t.includes(fence)) {
+    const start = t.indexOf(fence);
+    const firstNewline = t.indexOf('\n', start);
+    const end = t.indexOf(fence, firstNewline !== -1 ? firstNewline : start + 3);
+    if (firstNewline !== -1 && end !== -1) {
+      return t.slice(firstNewline + 1, end).trim();
+    }
+  }
+  const f = t.indexOf('{');
+  const l = t.lastIndexOf('}');
+  return f !== -1 && l > f ? t.slice(f, l + 1) : t;
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function friendlyGeminiError(status, model) {
+  if (status === 401) return 'Auth key not active yet — new AQ. keys take up to 1 minute to activate. Check key & retry.';
+  if (status === 403) return `Access denied (403) — "${model}" may require a Paid Tier key or the key is restricted.`;
+  if (status === 404) return `Model "${model}" not found for this account — switch to gemini-3.5-flash-lite or gemini-helium.`;
+  if (status === 408) return 'Request timed out — try a shorter clip, check signal, or switch to gemini-3.5-flash-lite.';
+  if (status === 429) return 'Rate limit reached (free-tier quota). Wait a moment or switch model.';
+  if (status === 503) return 'Service temporarily busy (503). Retry or enable Auto-Fallback.';
+  if (status === 0) return 'Could not reach Gemini API. Check internet connection.';
+  return `Gemini API returned HTTP ${status}. Check your key and model.`;
+}
+
+async function callGeminiSingle(model, apiKey, parts, expectJson, timeoutMs = 28000) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const payload = {
+    contents: [{ role: 'user', parts }],
+    generationConfig: { maxOutputTokens: 2048, temperature: expectJson ? 0.25 : 0.6 }
+  };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let res;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+  } catch (netErr) {
+    clearTimeout(timer);
+    const err = new Error(netErr?.name === 'AbortError' ? 'Timeout' : 'Network error');
+    err.status = netErr?.name === 'AbortError' ? 408 : 0;
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (!res.ok) {
+    const err = new Error(`HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+
+  const data = await res.json();
+  const rawParts = data?.candidates?.[0]?.content?.parts || [];
+  // Filter out internal reasoning/thought parts on Gemini 3/4 models
+  const text = rawParts.filter(p => p && p.thought !== true && typeof p.text === 'string').map(p => p.text).join('\n').trim();
+  if (!text) {
+    const err = new Error('Empty response');
+    err.status = 500;
+    throw err;
+  }
+  return expectJson ? JSON.parse(extractJsonClean(text)) : text;
+}
+
+async function callGemini(parts, expectJson = true, options = {}) {
+  const apiKey = (state.aiConfig.apiKey || '').trim();
+  if (!apiKey) {
+    const e = new Error('No API key saved');
+    e.status = -1;
+    throw e;
+  }
+  const primary = getEffectiveModel();
+  const queue = [primary];
+  if (state.aiConfig.autoFallback) {
+    AUTO_FALLBACK_CHAIN.forEach(m => { if (!queue.includes(m)) queue.push(m); });
+  }
+
+  let lastErr = null;
+  for (const model of queue) {
+    try {
+      const data = await callGeminiSingle(model, apiKey, parts, expectJson, options.timeoutMs || 28000);
+      state.aiConfig.lastModelUsed = model;
+      state.aiConfig.status = 'connected';
+      state.aiConfig.lastError = '';
+      saveState();
+      return { data, modelUsed: model, fellBack: model !== primary };
+    } catch (err) {
+      lastErr = err;
+      // Only auto-fallback on 404, 408, 429, or 503
+      if (![404, 408, 429, 503].includes(err.status)) break;
+    }
+  }
+  state.aiConfig.status = 'error';
+  state.aiConfig.lastError = friendlyGeminiError(lastErr?.status ?? 0, primary);
+  saveState();
+  throw lastErr;
+}
+
+/*************************************************************************
+ * 5. METRICS: ASIAN-INDIAN ICMR BMI, TDEE, PACING ENGINE
+ *************************************************************************/
+function getMetrics() {
+  const p = state.profile;
+  const hM = Math.max(1.2, (p.heightCm || 170) / 100);
+  const w = Math.max(30, p.weightKg || 60);
+  const tw = Math.max(30, p.targetWeightKg || w);
+  const bmi = w / (hM * hM);
+
+  let icmrCat = 'Normal', icmrBadge = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+  if (bmi < 18.5) { icmrCat = 'Underweight'; icmrBadge = 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300'; }
+  else if (bmi < 23.0) { icmrCat = 'Normal (ICMR)'; icmrBadge = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'; }
+  else if (bmi < 25.0) { icmrCat = 'Overweight (ICMR)'; icmrBadge = 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'; }
+  else { icmrCat = 'Obese (ICMR)'; icmrBadge = 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300'; }
+
+  const healthyMinKg = (18.5 * hM * hM).toFixed(1);
+  const healthyMaxKg = (22.9 * hM * hM).toFixed(1);
+  const s = p.sex === 'female' ? -161 : 5;
+  const bmr = 10 * w + 6.25 * (p.heightCm || 170) - 5 * (p.age || 21) + s;
+  const tdee = Math.round(bmr * (p.activity || 1.55));
+
+  const diffKg = Number((tw - w).toFixed(1));
+  const mode = Math.abs(diffKg) < 0.3 ? 'maintain' : diffKg > 0 ? 'gain' : 'loss';
+  let delta = state.goalPlan.dailyDelta || 0;
+  if (mode === 'maintain') delta = 0;
+  else if (mode === 'gain' && delta < 0) delta = Math.abs(delta);
+  else if (mode === 'loss' && delta > 0) delta = -Math.abs(delta);
+
+  const safeFloor = p.sex === 'female' ? 1200 : 1500;
+  const rawTarget = tdee + delta;
+  const targetCalories = mode === 'loss' ? Math.max(safeFloor, Math.round(rawTarget)) : Math.round(rawTarget);
+  const actualDelta = targetCalories - tdee;
+  const kcalPerKg = mode === 'gain' ? 7000 : 7700;
+  const weeklyKg = mode === 'maintain' ? 0 : Number(((actualDelta * 7) / kcalPerKg).toFixed(2));
+  const estWeeks = mode === 'maintain' ? 0 : Math.max(1, Math.round(Math.abs(diffKg) / Math.max(0.1, Math.abs(weeklyKg))));
+
+  const splitMap = {
+    ectomorph: { carbs: 50, protein: 25, fat: 25 },
+    mesomorph: { carbs: 40, protein: 30, fat: 30 },
+    endomorph: { carbs: 25, protein: 35, fat: 40 },
+    balanced: { carbs: 45, protein: 25, fat: 30 }
+  };
+  const pct = splitMap[p.bodyType] || splitMap.balanced;
+  const carbsG = Math.round((targetCalories * (pct.carbs / 100)) / 4);
+  const proteinG = Math.round(Math.max((targetCalories * (pct.protein / 100)) / 4, mode === 'loss' ? w * 1.6 : w * 1.4));
+  const fatG = Math.round((targetCalories * (pct.fat / 100)) / 9);
+  const fiberG = Math.round((targetCalories / 1000) * 14);
+  const sugarLimitG = Math.round((targetCalories * 0.08) / 4);
+  const waterGoalMl = Math.min(4000, Math.max(2500, Math.round((w * 38) / 250) * 250));
+
+  return {
+    bmi: Number(bmi.toFixed(1)), icmrCat, icmrBadge, healthyMinKg, healthyMaxKg,
+    bmr: Math.round(bmr), tdee, diffKg, mode, delta: actualDelta, safeFloor,
+    targetCalories, weeklyKg, estWeeks, kcalPerKg, pct,
+    proteinG, carbsG, fatG, fiberG, sugarLimitG, sodiumLimitMg: 2300, waterGoalMl
+  };
+}
+
+function getDayTotals(iso) {
+  const log = ensureDateLog(iso);
+  const t = { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0, priceINR: 0 };
+  ['breakfast','lunch','dinner','snacks'].forEach(s => {
+    (log[s] || []).forEach(e => {
+      const q = e.qty || 1;
+      t.calories += (e.calories||0)*q; t.protein += (e.protein||0)*q;
+      t.carbs += (e.carbs||0)*q; t.fat += (e.fat||0)*q;
+      t.fiber += (e.fiber||0)*q; t.sugar += (e.sugar||0)*q;
+      t.sodium += (e.sodium||0)*q; t.priceINR += (e.priceINR||0)*q;
+    });
+  });
+  return {
+    calories: Math.round(t.calories), protein: Number(t.protein.toFixed(1)),
+    carbs: Number(t.carbs.toFixed(1)), fat: Number(t.fat.toFixed(1)),
+    fiber: Number(t.fiber.toFixed(1)), sugar: Number(t.sugar.toFixed(1)),
+    sodium: Math.round(t.sodium), priceINR: Math.round(t.priceINR)
+  };
+}
+
+function getSlotTotals(items) {
+  const t = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+  (items || []).forEach(e => {
+    const q = e.qty || 1;
+    t.calories += (e.calories||0)*q; t.protein += (e.protein||0)*q;
+    t.carbs += (e.carbs||0)*q; t.fat += (e.fat||0)*q;
+  });
+  return { calories: Math.round(t.calories), protein: Math.round(t.protein), carbs: Math.round(t.carbs), fat: Math.round(t.fat) };
+}
+
+/*************************************************************************
+ * 6. SHARED UI HELPERS (Toast, Modal, Confirm Sheet, AI Status Pill)
+ *************************************************************************/
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  el.classList.remove('hidden'); el.classList.add('flex');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2400);
+}
+
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  const o = document.getElementById('modalOverlay');
+  o.classList.remove('hidden'); o.classList.add('flex');
+  if (window.lucide) lucide.createIcons();
+}
+function closeModal() {
+  const o = document.getElementById('modalOverlay');
+  o.classList.add('hidden'); o.classList.remove('flex');
+}
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target.id === 'modalOverlay') closeModal();
+});
+
+function showConfirm(title, message, onYes) {
+  window.__pendingConfirm = onYes;
+  openModal(`
+    <div class="space-y-4">
+      <h3 class="text-base font-extrabold">${title}</h3>
+      <p class="text-xs text-slate-500 leading-relaxed">${message}</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeModal()" class="btn-press py-3 rounded-xl border border-[var(--border)] text-xs font-bold">Cancel</button>
+        <button onclick="const fn=window.__pendingConfirm; closeModal(); if(fn) fn();" class="btn-press py-3 rounded-xl bg-rose-600 text-white text-xs font-bold">Confirm</button>
+      </div>
+    </div>
+  `);
+}
+
+function aiStatusBadgeHTML() {
+  const st = state.aiConfig.status;
+  if (st === 'connected') return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">Connected ✓</span>`;
+  if (st === 'saved_untested') return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px] font-bold">Key Saved (Untested)</span>`;
+  if (st === 'error') return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-300 text-[10px] font-bold">Error</span>`;
+  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">Not Connected</span>`;
+}
+
+function headerAIPill() {
+  const hasKey = !!(state.aiConfig.apiKey || '').trim();
+  const short = getShortModelName(getEffectiveModel());
+  return `
+    <button onclick="openAISettingsModal()" class="btn-press px-2.5 py-2 rounded-xl border flex items-center gap-1.5 text-[11px] font-bold ${hasKey ? 'bg-[#f0fdf4] dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-[#15803d] dark:text-emerald-300' : 'card text-slate-600 dark:text-slate-300'}">
+      <span class="w-2 h-2 rounded-full ${state.aiConfig.status==='connected'?'bg-emerald-500':(hasKey?'bg-amber-500':'bg-slate-400')}"></span>
+      <span class="max-w-[100px] truncate">${hasKey ? short : 'Connect AI'}</span>
+    </button>
+  `;
+}
+
+function dietDot(diet) {
+  if (diet === 'nonveg') return `<span class="inline-flex items-center justify-center w-3.5 h-3.5 border border-rose-600 rounded-[3px] shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span></span>`;
+  if (diet === 'egg') return `<span class="inline-flex items-center justify-center w-3.5 h-3.5 border border-amber-500 rounded-[3px] shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span></span>`;
+  return `<span class="inline-flex items-center justify-center w-3.5 h-3.5 border border-emerald-600 rounded-[3px] shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span></span>`;
+}
+
+/*************************************************************************
+ * 7. REUSABLE GEMINI AI CONNECTION CARD (Used in Profile & Modal)
+ *************************************************************************/
+function renderAIConnectionCard(prefix = 'prof') {
+  const c = state.aiConfig;
+  const isCustom = c.model === 'custom';
+  // Use plain string concatenation instead of nested template literals for broader parser compatibility
+  const metaLine = c.lastTestedAt
+    ? 'Tested at ' + c.lastTestedAt + (c.lastLatencyMs ? ' · ' + c.lastLatencyMs + 'ms' : '') + (c.lastModelUsed ? ' · ' + c.lastModelUsed : '')
+    : (c.lastSavedAt ? 'Saved on device at ' + c.lastSavedAt : 'Paste your Google AI Studio key to unlock AI features.');
+
+  return `
+    <div class="card p-4 space-y-3.5" id="${prefix}_ai_card">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#15803d] dark:text-[#22c55e]"></i>
+            <h2 class="text-sm font-extrabold">Gemini AI Connection</h2>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5">${metaLine}</p>
+        </div>
+        ${aiStatusBadgeHTML()}
+      </div>
+
+      <!-- API Key Input with Show/Hide Eye Toggle -->
+      <div class="space-y-1">
+        <label class="text-xs font-bold block">Gemini API Key <span class="text-[10px] font-normal text-slate-400">(AQ. or AIza...)</span></label>
+        <div class="relative flex items-center">
+          <input id="${prefix}_apiKey" type="${showApiKeyText ? 'text' : 'password'}" value="${c.apiKey.replace(/"/g, '&quot;')}"
+            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            placeholder="Paste AQ. or AIza key here"
+            class="w-full bg-transparent border border-[var(--border)] rounded-xl pl-3 pr-11 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          <button type="button" onclick="toggleKeyVisibility('${prefix}')" class="absolute right-2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500" aria-label="Show or hide key">
+            <i data-lucide="${showApiKeyText ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2026 Gemini Model / Version Selector -->
+      <div class="space-y-1">
+        <label class="text-xs font-bold block">Gemini Model / Version (2026)</label>
+        <select id="${prefix}_model" onchange="onModelSelectChange('${prefix}')"
+          class="w-full bg-[var(--bg-card)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+          <optgroup label="Free Tier — Recommended (2026)">
+            ${GEMINI_FREE_MODELS.map(m => `<option value="${m.id}" ${c.model===m.id?'selected':''}>${m.label}</option>`).join('')}
+          </optgroup>
+          <optgroup label="Paid Tier Only (requires billing in AI Studio)">
+            ${GEMINI_PAID_MODELS.map(m => `<option value="${m.id}" ${c.model===m.id?'selected':''}>${m.label}</option>`).join('')}
+          </optgroup>
+          <optgroup label="Custom">
+            <option value="custom" ${isCustom?'selected':''}>Custom Model ID</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div id="${prefix}_customWrap" class="${isCustom ? '' : 'hidden'} space-y-1">
+        <label class="text-xs font-bold block">Custom Model ID</label>
+        <input id="${prefix}_customModel" type="text" value="${(c.customModelId||'').replace(/"/g,'&quot;')}"
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          placeholder="e.g. gemini-3.5-flash-lite"
+          class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <!-- Auto-Fallback Toggle -->
+      <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
+        <div>
+          <div class="text-xs font-bold">Auto-Fallback on 404 / 429 / 503</div>
+          <div class="text-[10px] text-slate-500">Automatically retry active Free Tier models if busy.</div>
+        </div>
+        <input id="${prefix}_fallback" type="checkbox" ${c.autoFallback?'checked':''} class="w-5 h-5 accent-emerald-600 shrink-0" />
+      </label>
+
+      ${c.lastError ? `<div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs">${c.lastError}</div>` : ''}
+
+      <!-- Prominent Action Buttons -->
+      <div class="space-y-2 pt-1">
+        <button id="${prefix}_saveBtn" onclick="saveAISettingsFromUI('${prefix}')" class="btn-press w-full py-3.5 rounded-xl bg-[#15803d] dark:bg-[#22c55e] text-white dark:text-[#052e16] text-sm font-extrabold shadow-md flex items-center justify-center gap-2">
+          <i data-lucide="save" class="w-4 h-4"></i> Save AI Settings
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="${prefix}_testBtn" onclick="testAIConnectionFromUI('${prefix}')" ${isTestingAI?'disabled':''} class="btn-press py-2.5 rounded-xl border border-[#15803d] dark:border-emerald-500 text-[#15803d] dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5">
+            ${isTestingAI ? '<i data-lucide="loader-2" class="w-3.5 h-3.5 spin"></i> Testing...' : '<i data-lucide="wifi" class="w-3.5 h-3.5"></i> Test Connection'}
+          </button>
+          <button onclick="clearAIKeyConfirm()" class="btn-press py-2.5 rounded-xl border border-[var(--border)] text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Key
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        Stored strictly in your iPhone's <code>localStorage</code> — never hardcoded in HTML.
+        Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[#15803d] dark:text-emerald-400 font-bold underline">aistudio.google.com/apikey</a>.
+      </p>
+    </div>
+  `;
+}
+
+function toggleKeyVisibility(prefix) {
+  const inp = document.getElementById(`${prefix}_apiKey`);
+  if (inp) state.aiConfig.apiKey = inp.value;
+  showApiKeyText = !showApiKeyText;
+  if (prefix === 'modal') openAISettingsModal(); else render();
+}
+
+function onModelSelectChange(prefix) {
+  const sel = document.getElementById(`${prefix}_model`);
+  const wrap = document.getElementById(`${prefix}_customWrap`);
+  if (sel && wrap) wrap.classList.toggle('hidden', sel.value !== 'custom');
+}
+
+function readAIConfigFromUI(prefix) {
+  const keyEl = document.getElementById(`${prefix}_apiKey`);
+  const modEl = document.getElementById(`${prefix}_model`);
+  const cusEl = document.getElementById(`${prefix}_customModel`);
+  const fbEl = document.getElementById(`${prefix}_fallback`);
+  const apiKey = (keyEl ? keyEl.value : state.aiConfig.apiKey).trim();
+  const model = modEl ? modEl.value : state.aiConfig.model;
+  const customModelId = (cusEl ? cusEl.value : state.aiConfig.customModelId).trim();
+  const autoFallback = fbEl ? !!fbEl.checked : !!state.aiConfig.autoFallback;
+  return { apiKey, model, customModelId, autoFallback };
+}
+
+function saveAISettingsFromUI(prefix) {
+  const vals = readAIConfigFromUI(prefix);
+  state.aiConfig.apiKey = vals.apiKey;
+  state.aiConfig.model = vals.model;
+  state.aiConfig.customModelId = vals.customModelId;
+  state.aiConfig.autoFallback = vals.autoFallback;
+  state.aiConfig.lastSavedAt = nowTimeLabel();
+  state.aiConfig.lastError = '';
+  state.aiConfig.status = vals.apiKey ? (state.aiConfig.status === 'connected' ? 'connected' : 'saved_untested') : 'not_connected';
+  saveState();
+
+  const btn = document.getElementById(`${prefix}_saveBtn`);
+  if (btn) btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Saved ✓`;
+  if (window.lucide) lucide.createIcons();
+  showToast(vals.apiKey ? `AI settings saved (${getShortModelName(getEffectiveModel())})` : 'AI settings saved (no key)');
+
+  setTimeout(() => {
+    if (prefix === 'modal') openAISettingsModal();
+    render();
+  }, 650);
+}
+
+async function testAIConnectionFromUI(prefix) {
+  const vals = readAIConfigFromUI(prefix);
+  if (!vals.apiKey) {
+    state.aiConfig.status = 'error';
+    state.aiConfig.lastError = 'Please paste a Gemini API key first.';
+    saveState();
+    showToast('Paste a Gemini API key first');
+    if (prefix === 'modal') openAISettingsModal(); else render();
+    return;
+  }
+  state.aiConfig.apiKey = vals.apiKey;
+  state.aiConfig.model = vals.model;
+  state.aiConfig.customModelId = vals.customModelId;
+  state.aiConfig.autoFallback = vals.autoFallback;
+  state.aiConfig.lastSavedAt = nowTimeLabel();
+  state.aiConfig.lastError = '';
+  isTestingAI = true;
+  saveState();
+  if (prefix === 'modal') openAISettingsModal(); else render();
+
+  const t0 = performance.now();
+  try {
+    const res = await callGemini([{ text: 'Reply with only the single word: OK' }], false);
+    const ms = Math.round(performance.now() - t0);
+    state.aiConfig.status = 'connected';
+    state.aiConfig.lastTestedAt = nowTimeLabel();
+    state.aiConfig.lastLatencyMs = ms;
+    state.aiConfig.lastModelUsed = res.modelUsed;
+    state.aiConfig.lastError = '';
+    saveState();
+    showToast(`Connected ✓ (${res.modelUsed} · ${ms}ms)`);
+  } catch (err) {
+    const ms = Math.round(performance.now() - t0);
+    state.aiConfig.status = 'error';
+    state.aiConfig.lastTestedAt = nowTimeLabel();
+    state.aiConfig.lastLatencyMs = ms;
+    state.aiConfig.lastError = friendlyGeminiError(err?.status ?? 0, getEffectiveModel());
+    saveState();
+    showToast('Connection failed — see details');
+  } finally {
+    isTestingAI = false;
+    if (prefix === 'modal') openAISettingsModal(); else render();
+  }
+}
+
+function clearAIKeyConfirm() {
+  showConfirm('Clear Gemini API Key?', "This removes your saved API key from this iPhone's localStorage. Your food logs stay safe.", () => {
+    state.aiConfig.apiKey = '';
+    state.aiConfig.status = 'not_connected';
+    state.aiConfig.lastError = '';
+    state.aiConfig.lastTestedAt = '';
+    state.aiConfig.lastLatencyMs = null;
+    saveState();
+    showToast('API key cleared');
+    render();
+  });
+}
+
+function openAISettingsModal() {
+  openModal(`
+    <div class="space-y-2">
+      <div class="flex justify-end"><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      ${renderAIConnectionCard('modal')}
+    </div>
+  `);
+}
+
+/*************************************************************************
+ * 8. SCREEN 1: TODAY DASHBOARD
+ *************************************************************************/
+function renderToday() {
+  const m = getMetrics();
+  const totals = getDayTotals(state.selectedDate);
+  const log = ensureDateLog(state.selectedDate);
+  const waterMl = state.waterByDate[state.selectedDate] || 0;
+  const waterPct = Math.min(100, Math.round((waterMl / m.waterGoalMl) * 100));
+  const totalLogged = log.breakfast.length + log.lunch.length + log.dinner.length + log.snacks.length;
+
+  const r = 58, c = 2 * Math.PI * r;
+  const pct = Math.min(1, Math.max(0, totals.calories / (m.targetCalories || 2000)));
+  const offset = c * (1 - pct);
+  const rem = m.targetCalories - totals.calories;
+
+  const slots = [
+    { key: 'breakfast', title: 'Breakfast', icon: 'sunrise', share: 0.25 },
+    { key: 'lunch', title: 'Lunch', icon: 'sun', share: 0.35 },
+    { key: 'dinner', title: 'Dinner', icon: 'moon', share: 0.25 },
+    { key: 'snacks', title: 'Snacks', icon: 'cookie', share: 0.15 }
+  ];
+
+  return `
+    <div class="fade-up space-y-3.5">
+      <div class="flex items-center justify-between pt-1">
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">ThaliTrack</h1>
+          <p class="text-[11px] text-slate-500">${state.profile.weightKg}→${state.profile.targetWeightKg} kg · ${m.targetCalories} kcal/d</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          ${headerAIPill()}
+          <button onclick="toggleDarkMode()" class="btn-press w-9 h-9 rounded-xl card flex items-center justify-center" aria-label="Toggle theme">
+            <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="card px-1.5 py-1 flex items-center justify-between">
+        <button onclick="changeDate(-1)" class="btn-press w-9 h-9 rounded-xl flex items-center justify-center"><i data-lucide="chevron-left" class="w-5 h-5 text-slate-500"></i></button>
+        <span class="text-sm font-bold">${formatDateLabel(state.selectedDate)}</span>
+        <button onclick="changeDate(1)" class="btn-press w-9 h-9 rounded-xl flex items-center justify-center"><i data-lucide="chevron-right" class="w-5 h-5 text-slate-500"></i></button>
+      </div>
+
+      <!-- 1-Tap Quick Voice & Photo Shortcuts -->
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="openVoiceScanner()" class="btn-press card px-3 py-2.5 flex items-center justify-center gap-2 text-xs font-extrabold text-[#15803d] dark:text-emerald-300 border-emerald-200 dark:border-emerald-900 bg-[#f0fdf4] dark:bg-emerald-950/40 min-h-[44px]">
+          <i data-lucide="mic" class="w-4 h-4"></i> Speak Meal
+        </button>
+        <button onclick="switchTab('scan')" class="btn-press card px-3 py-2.5 flex items-center justify-center gap-2 text-xs font-bold min-h-[44px]">
+          <i data-lucide="camera" class="w-4 h-4 text-slate-500"></i> Scan Photo
+        </button>
+      </div>
+
+      <!-- Daily Calorie Ring & Macro Progress -->
+      <div class="card p-4 space-y-4">
+        <div class="flex items-center gap-4">
+          <div class="relative w-[132px] h-[132px] shrink-0 flex items-center justify-center">
+            <svg class="w-[132px] h-[132px] -rotate-90" viewBox="0 0 132 132">
+              <circle cx="66" cy="66" r="${r}" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="11" fill="none" />
+              <circle cx="66" cy="66" r="${r}" stroke="${rem < 0 ? '#e11d48' : '#15803d'}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}" fill="none" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="text-2xl font-extrabold tabular-nums leading-none ${rem < 0 ? 'text-rose-600 dark:text-rose-400' : ''}">${Math.abs(rem)}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500 mt-1">${rem >= 0 ? 'kcal left' : 'kcal over'}</span>
+            </div>
+          </div>
+
+          <div class="flex-1 min-w-0 space-y-2.5">
+            <div class="flex justify-between text-xs"><span class="text-slate-500">Eaten</span><span class="font-extrabold tabular-nums">${totals.calories} kcal</span></div>
+            <div class="flex justify-between text-xs"><span class="text-slate-500">Goal</span><span class="font-extrabold tabular-nums">${m.targetCalories} kcal</span></div>
+            <div class="flex justify-between text-xs"><span class="text-slate-500">Spent</span><span class="font-extrabold tabular-nums">₹${totals.priceINR} <span class="text-[10px] font-normal text-slate-400">/ ₹${state.profile.dailyBudgetINR}</span></span></div>
+            <div class="pt-0.5 text-[10px] font-bold text-[#15803d] dark:text-emerald-400 uppercase tracking-wide">
+              ${m.mode === 'maintain' ? 'Maintaining weight' : (m.mode === 'gain' ? `Surplus +${Math.abs(m.delta)} kcal` : `Deficit -${Math.abs(m.delta)} kcal`)}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          ${[
+            { label: 'Protein', val: totals.protein, goal: m.proteinG, bar: 'bg-[#0d9488]', txt: 'text-[#0d9488] dark:text-teal-400' },
+            { label: 'Carbs', val: totals.carbs, goal: m.carbsG, bar: 'bg-[#d97706]', txt: 'text-[#d97706] dark:text-amber-400' },
+            { label: 'Fat', val: totals.fat, goal: m.fatG, bar: 'bg-[#dc2626]', txt: 'text-[#dc2626] dark:text-rose-400' }
+          ].map(mc => {
+            const p = Math.min(100, Math.round((mc.val / Math.max(1, mc.goal)) * 100));
+            return `
+              <div class="space-y-1">
+                <div class="flex justify-between items-baseline text-[10px]">
+                  <span class="font-bold ${mc.txt}">${mc.label}</span>
+                  <span class="text-slate-500 tabular-nums">${Math.max(0, Math.round(mc.goal - mc.val))}g</span>
+                </div>
+                <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full ${mc.bar}" style="width:${p}%"></div>
+                </div>
+                <div class="text-[10px] font-semibold text-slate-500 tabular-nums">${mc.val} / ${mc.goal}g</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <button type="button" onclick="state.expandMicros=!state.expandMicros; render();" class="w-full pt-2 border-t border-[var(--border)] flex items-center justify-between text-[11px] font-bold text-slate-500">
+          <span>Fiber · Sugar · Sodium</span>
+          <i data-lucide="${state.expandMicros ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+        </button>
+
+        ${state.expandMicros ? `
+          <div class="grid grid-cols-3 gap-2 pt-0.5 text-center">
+            <div class="p-2 rounded-xl bg-[var(--bg-shell)] border border-[var(--border)]">
+              <div class="text-[10px] text-slate-500 font-semibold">Fiber</div>
+              <div class="text-xs font-extrabold tabular-nums mt-0.5">${totals.fiber} / ${m.fiberG}g</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[var(--bg-shell)] border border-[var(--border)]">
+              <div class="text-[10px] text-slate-500 font-semibold">Sugar</div>
+              <div class="text-xs font-extrabold tabular-nums mt-0.5">${totals.sugar} / ${m.sugarLimitG}g</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[var(--bg-shell)] border border-[var(--border)]">
+              <div class="text-[10px] text-slate-500 font-semibold">Sodium</div>
+              <div class="text-xs font-extrabold tabular-nums mt-0.5">${totals.sodium}mg</div>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Water Intake Widget -->
+      <div class="card p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <i data-lucide="droplets" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold">Water Intake</div>
+              <div class="text-[11px] text-slate-500 tabular-nums">${(waterMl / 1000).toFixed(2)}L / ${(m.waterGoalMl / 1000).toFixed(2)}L</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="adjustWater(-250)" class="btn-press w-8 h-8 rounded-lg border border-[var(--border)] text-xs font-bold">−</button>
+            <button type="button" onclick="adjustWater(250)" class="btn-press px-2.5 h-8 rounded-lg bg-sky-600 text-white text-[11px] font-bold">+250ml</button>
+          </div>
+        </div>
+        <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div class="h-full rounded-full bg-sky-500 transition-all" style="width:${waterPct}%"></div>
+        </div>
+      </div>
+
+      ${totalLogged === 0 ? `
+        <div class="card p-3.5 bg-[#f0fdf4] dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-900 flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-[#14532d] dark:text-emerald-200">No meals logged yet today. Want to try a sample Indian day?</span>
+          <button type="button" onclick="loadSampleDay()" class="btn-press shrink-0 px-3 py-2 rounded-xl bg-[#15803d] text-white text-[11px] font-bold">Load Sample</button>
+        </div>
+      ` : ''}
+
+      <!-- 4 Meal Segments -->
+      <div class="space-y-3">
+        ${slots.map(sl => {
+          const items = log[sl.key] || [];
+          const st = getSlotTotals(items);
+          const goalKcal = Math.round(m.targetCalories * sl.share);
+          return `
+            <div class="card p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-8 h-8 rounded-xl bg-[#f0fdf4] dark:bg-emerald-950/60 text-[#15803d] dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="${sl.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-extrabold">${sl.title}</div>
+                    <div class="text-[11px] text-slate-500 tabular-nums">${st.calories} / ${goalKcal} kcal${items.length ? ` · P${st.protein} C${st.carbs} F${st.fat}` : ''}</div>
+                  </div>
+                </div>
+                <button type="button" onclick="openMenuForSlot('${sl.key}')" class="btn-press px-3 py-1.5 rounded-xl bg-[#f0fdf4] dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900 text-[#15803d] dark:text-emerald-300 text-[11px] font-extrabold">+ Add</button>
+              </div>
+
+              ${items.length ? `
+                <div class="space-y-1.5 pt-1 border-t border-[var(--border)]">
+                  ${items.map((it, idx) => {
+                    const q = it.qty || 1;
+                    return `
+                      <div class="flex items-center gap-2 py-1">
+                        ${dietDot(it.diet)}
+                        <div class="flex-1 min-w-0">
+                          <div class="text-xs font-bold truncate">${escapeHtml(it.name)}</div>
+                          <div class="text-[10px] text-slate-500 tabular-nums">${Math.round((it.calories || 0) * q)} kcal · P${((it.protein || 0) * q).toFixed(1)} · ${escapeHtml(it.servingLabel || '1 serving')}</div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button type="button" onclick="adjustEntryQty('${sl.key}', ${idx}, -0.5)" class="w-6 h-6 rounded-md border border-[var(--border)] text-xs font-bold">−</button>
+                          <span class="text-[10px] font-extrabold tabular-nums w-6 text-center">${q}×</span>
+                          <button type="button" onclick="adjustEntryQty('${sl.key}', ${idx}, 0.5)" class="w-6 h-6 rounded-md border border-[var(--border)] text-xs font-bold">+</button>
+                          <button type="button" onclick="removeEntry('${sl.key}', ${idx})" class="w-6 h-6 rounded-md text-rose-500 flex items-center justify-center ml-0.5" aria-label="Remove item">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `<div class="text-[11px] text-slate-400 pt-0.5">Nothing logged yet — tap + Add or Speak Meal.</div>`}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function adjustEntryQty(slot, idx, delta) {
+  const arr = ensureDateLog(state.selectedDate)[slot];
+  if (!arr || !arr[idx]) return;
+  const next = Number(((arr[idx].qty || 1) + delta).toFixed(1));
+  if (next <= 0) arr.splice(idx, 1);
+  else arr[idx].qty = next;
+  saveState();
+  render();
+}
+
+function removeEntry(slot, idx) {
+  const arr = ensureDateLog(state.selectedDate)[slot];
+  if (!arr || !arr[idx]) return;
+  arr.splice(idx, 1);
+  saveState();
+  showToast('Item removed');
+  render();
+}
+
+function openMenuForSlot(slot) {
+  state.menuFilters.targetSlot = slot;
+  switchTab('menu');
+}
+
+/*************************************************************************
+ * 9. SCREEN 2: INDIAN & GLOBAL-IN-INDIA MENU DATABASE
+ *************************************************************************/
+function getFilteredMenuFoods() {
+  const f = state.menuFilters;
+  const qRaw = (f.query || '').trim().toLowerCase();
+  const tokens = qRaw
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(t => SYNONYMS[t] || t);
+
+  const source = f.category === 'My Saved' ? state.savedFoods : getAllFoods();
+  return source.filter(item => {
+    if (f.category !== 'All' && f.category !== 'My Saved' && item.category !== f.category) return false;
+    if (f.diet !== 'all') {
+      if (f.diet === 'veg' && item.diet !== 'veg' && item.diet !== 'vegan') return false;
+      if (f.diet === 'egg' && item.diet !== 'egg') return false;
+      if (f.diet === 'nonveg' && item.diet !== 'nonveg') return false;
+      if (f.diet === 'vegan' && item.diet !== 'vegan') return false;
+    }
+    if (f.tag !== 'all') {
+      if (f.tag === 'budget' && (item.priceINR || 999) > 30 && !(item.tags || []).includes('budget')) return false;
+      else if (f.tag !== 'budget' && !(item.tags || []).includes(f.tag)) return false;
+    }
+    if (tokens.length) {
+      const hay = `${item.name} ${item.category} ${item.servingLabel} ${(item.tags || []).join(' ')}`.toLowerCase();
+      return tokens.every(tk => hay.includes(tk) || (tk.endsWith('s') && hay.includes(tk.slice(0, -1))));
+    }
+    return true;
+  });
+}
+
+function renderMenu() {
+  const f = state.menuFilters;
+  const list = getFilteredMenuFoods();
+  const shown = list.slice(0, 80);
+  const tagOptions = [
+    { key: 'all', label: 'All Tags' },
+    { key: 'budget', label: '≤₹30' },
+    { key: 'hostel', label: 'Hostel' },
+    { key: 'high-protein', label: 'High Protein' },
+    { key: 'tiffin', label: 'Tiffin' }
+  ];
+
+  return `
+    <div class="fade-up space-y-3.5">
+      <div class="flex items-center justify-between pt-1 gap-2">
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">Food Menu</h1>
+          <p class="text-xs text-slate-500">${HYDRATED_FOODS.length + state.savedFoods.length} Indian & global items</p>
+        </div>
+        <button type="button" onclick="openCustomFoodModal()" class="btn-press px-3 py-2 rounded-xl bg-[#15803d] dark:bg-[#22c55e] text-white dark:text-[#052e16] text-xs font-extrabold flex items-center gap-1">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Custom
+        </button>
+      </div>
+
+      <!-- Target Meal Slot Picker -->
+      <div class="card p-1 flex gap-1">
+        ${['breakfast','lunch','dinner','snacks'].map(sl => `
+          <button type="button" onclick="state.menuFilters.targetSlot='${sl}'; render();" class="flex-1 py-2 rounded-xl text-[11px] font-bold capitalize ${f.targetSlot===sl?'bg-[#15803d] text-white':'text-slate-500'}">${sl}</button>
+        `).join('')}
+      </div>
+
+      <!-- Fuzzy / Synonym Search -->
+      <div class="relative flex items-center">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
+        <input id="menuSearchInput" type="search" value="${escapeHtml(f.query || '')}" oninput="onMenuSearch(this.value)"
+          placeholder="Search momos, ramen, roti, golgappa..."
+          class="w-full card pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+        ${f.query ? `<button type="button" onclick="onMenuSearch('')" class="absolute right-3 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+      </div>
+
+      <!-- Categories -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        ${CATEGORIES.map(cat => `
+          <button type="button" onclick="state.menuFilters.category='${cat.replace(/'/g, "\\'")}'; render();"
+            class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${f.category===cat?'bg-[#15803d] text-white border-[#15803d]':'card text-slate-600 dark:text-slate-300'}">${escapeHtml(cat)}</button>
+        `).join('')}
+      </div>
+
+      <!-- Diet + Tag Quick Filters -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        ${['all','veg','egg','nonveg','vegan'].map(d => `
+          <button type="button" onclick="state.menuFilters.diet='${d}'; render();"
+            class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border ${f.diet===d?'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent':'border-[var(--border)] text-slate-500'}">${d === 'nonveg' ? 'Non-Veg' : d}</button>
+        `).join('')}
+        <span class="w-px bg-[var(--border)] mx-0.5 shrink-0"></span>
+        ${tagOptions.map(tg => `
+          <button type="button" onclick="state.menuFilters.tag='${tg.key}'; render();"
+            class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold border ${f.tag===tg.key?'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800':'border-[var(--border)] text-slate-500'}">${tg.label}</button>
+        `).join('')}
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+        <span>Showing ${shown.length} of ${list.length} dishes</span>
+        <span class="capitalize font-semibold">Logging to <b>${f.targetSlot}</b></span>
+      </div>
+
+      <!-- Food Results -->
+      ${shown.length ? `
+        <div class="space-y-2">
+          ${shown.map(it => `
+            <div class="card p-3 flex items-center gap-2.5">
+              <button type="button" onclick="openFoodDetailModal('${it.id}')" class="flex-1 min-w-0 text-left space-y-0.5">
+                <div class="flex items-center gap-1.5">
+                  ${dietDot(it.diet)}
+                  <span class="text-xs font-extrabold truncate">${escapeHtml(it.name)}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(it.servingLabel)} · ₹${it.priceINR || 0}</div>
+                <div class="text-[11px] font-bold tabular-nums">
+                  ${it.calories} kcal <span class="font-semibold text-[#0d9488] dark:text-teal-400">· P${it.protein}</span> <span class="font-semibold text-[#d97706] dark:text-amber-400">C${it.carbs}</span> <span class="font-semibold text-[#dc2626] dark:text-rose-400">F${it.fat}</span>
+                </div>
+              </button>
+              <button type="button" onclick="addFoodById('${it.id}')" class="btn-press shrink-0 w-10 h-10 rounded-xl bg-[#f0fdf4] dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900 text-[#15803d] dark:text-emerald-300 flex items-center justify-center" aria-label="Add dish">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      ` : `
+        <div class="card p-6 text-center space-y-3">
+          <div class="text-sm font-bold">No matching dish found</div>
+          <p class="text-xs text-slate-500">Try a simpler keyword, add a custom dish, or ask AI to estimate it instantly.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="openCustomFoodModal()" class="btn-press py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold">+ Custom Dish</button>
+            <button type="button" onclick="askAIMissingDish()" class="btn-press py-2.5 rounded-xl bg-[#15803d] text-white text-xs font-bold">Ask AI Dish</button>
+          </div>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function addFoodById(id, slotOverride, qtyOverride = 1) {
+  const item = getAllFoods().find(x => x.id === id);
+  if (!item) return;
+  const slot = slotOverride || state.menuFilters.targetSlot || 'lunch';
+  ensureDateLog(state.selectedDate)[slot].push({ ...item, qty: qtyOverride });
+  saveState();
+  showToast(`Added ${item.name} to ${slot}`);
+  render();
+}
+
+function openFoodDetailModal(id) {
+  const it = getAllFoods().find(x => x.id === id);
+  if (!it) return;
+  window.__detailQty = 1;
+  openModal(`
+    <div class="space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5">${dietDot(it.diet)}<h3 class="text-base font-extrabold">${escapeHtml(it.name)}</h3></div>
+          <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(it.category)} · ${escapeHtml(it.servingLabel)} · ₹${it.priceINR || 0}</p>
+        </div>
+        <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="grid grid-cols-4 gap-2 text-center">
+        <div class="p-2.5 rounded-xl bg-[var(--bg-shell)] border border-[var(--border)]"><div class="text-[10px] text-slate-500">kcal</div><div id="det_kcal" class="text-sm font-extrabold tabular-nums">${it.calories}</div></div>
+        <div class="p-2.5 rounded-xl bg-[var(--bg-shell)] border border-[var(--border)]"><div class="text-[10px] text-[#0d9488]">Protein</div><div id="det_p" class="text-sm font-extrabold tabular-nums">${it.protein}g</div></div>
+        <div class="p-2.5 rounded-xl bg-[var(--bg-shell)] border border-[var(--border)]"><div class="text-[10px] text-[#d97706]">Carbs</div><div id="det_c" class="text-sm font-extrabold tabular-nums">${it.carbs}g</div></div>
+        <div class="p-2.5 rounded-xl bg-[var(--bg-shell)] border border-[var(--border)]"><div class="text-[10px] text-[#dc2626]">Fat</div><div id="det_f" class="text-sm font-extrabold tabular-nums">${it.fat}g</div></div>
+      </div>
+      <div class="flex items-center justify-between p-3 rounded-xl border border-[var(--border)]">
+        <span class="text-xs font-bold">Servings</span>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="window.__detailQty=Math.max(0.5,window.__detailQty-0.5); document.getElementById('det_qty').textContent=window.__detailQty+'×'; document.getElementById('det_kcal').textContent=Math.round(${it.calories}*window.__detailQty); document.getElementById('det_p').textContent=(${it.protein}*window.__detailQty).toFixed(1)+'g'; document.getElementById('det_c').textContent=(${it.carbs}*window.__detailQty).toFixed(1)+'g'; document.getElementById('det_f').textContent=(${it.fat}*window.__detailQty).toFixed(1)+'g';" class="w-8 h-8 rounded-lg border border-[var(--border)] font-bold">−</button>
+          <span id="det_qty" class="text-sm font-extrabold tabular-nums w-8 text-center">1×</span>
+          <button type="button" onclick="window.__detailQty=Math.min(10,window.__detailQty+0.5); document.getElementById('det_qty').textContent=window.__detailQty+'×'; document.getElementById('det_kcal').textContent=Math.round(${it.calories}*window.__detailQty); document.getElementById('det_p').textContent=(${it.protein}*window.__detailQty).toFixed(1)+'g'; document.getElementById('det_c').textContent=(${it.carbs}*window.__detailQty).toFixed(1)+'g'; document.getElementById('det_f').textContent=(${it.fat}*window.__detailQty).toFixed(1)+'g';" class="w-8 h-8 rounded-lg border border-[var(--border)] font-bold">+</button>
+        </div>
+      </div>
+      <button type="button" onclick="addFoodById('${it.id}', '${state.menuFilters.targetSlot}', window.__detailQty); closeModal();" class="btn-press w-full py-3.5 rounded-xl bg-[#15803d] text-white text-xs font-extrabold capitalize">
+        Add to ${state.menuFilters.targetSlot}
+      </button>
+    </div>
+  `);
+}
+
+function openCustomFoodModal() {
+  openModal(`
+    <form onsubmit="saveCustomFood(event)" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Add Custom Dish</h3>
+        <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input id="cf_name" required placeholder="Dish name (e.g. Hostel Poha Bowl)" value="${escapeHtml(state.menuFilters.query || '')}" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="cf_serving" placeholder="Serving (e.g. 1 bowl)" value="1 serving" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm" />
+        <select id="cf_diet" class="w-full bg-[var(--bg-card)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm">
+          <option value="veg">Veg</option><option value="vegan">Vegan</option><option value="egg">Egg</option><option value="nonveg">Non-Veg</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="text-xs"><span class="text-slate-500">Calories (kcal)</span><input id="cf_kcal" type="number" required value="250" class="w-full mt-1 bg-transparent border border-[var(--border)] rounded-xl px-3 py-2" /></label>
+        <label class="text-xs"><span class="text-slate-500">Price (₹)</span><input id="cf_price" type="number" value="40" class="w-full mt-1 bg-transparent border border-[var(--border)] rounded-xl px-3 py-2" /></label>
+        <label class="text-xs"><span class="text-slate-500">Protein (g)</span><input id="cf_p" type="number" step="0.1" value="8" class="w-full mt-1 bg-transparent border border-[var(--border)] rounded-xl px-3 py-2" /></label>
+        <label class="text-xs"><span class="text-slate-500">Carbs (g)</span><input id="cf_c" type="number" step="0.1" value="35" class="w-full mt-1 bg-transparent border border-[var(--border)] rounded-xl px-3 py-2" /></label>
+        <label class="text-xs"><span class="text-slate-500">Fat (g)</span><input id="cf_f" type="number" step="0.1" value="8" class="w-full mt-1 bg-transparent border border-[var(--border)] rounded-xl px-3 py-2" /></label>
+        <label class="text-xs"><span class="text-slate-500">Fiber (g)</span><input id="cf_fib" type="number" step="0.1" value="3" class="w-full mt-1 bg-transparent border border-[var(--border)] rounded-xl px-3 py-2" /></label>
+      </div>
+      <button type="submit" class="btn-press w-full py-3.5 rounded-xl bg-[#15803d] text-white text-xs font-extrabold">Save & Log Dish</button>
+    </form>
+  `);
+}
+
+function saveCustomFood(e) {
+  e.preventDefault();
+  const item = {
+    id: 'cust_' + Date.now(),
+    name: document.getElementById('cf_name').value.trim(),
+    category: 'My Saved',
+    servingLabel: document.getElementById('cf_serving').value.trim() || '1 serving',
+    diet: document.getElementById('cf_diet').value,
+    calories: Number(document.getElementById('cf_kcal').value) || 0,
+    priceINR: Number(document.getElementById('cf_price').value) || 0,
+    protein: Number(document.getElementById('cf_p').value) || 0,
+    carbs: Number(document.getElementById('cf_c').value) || 0,
+    fat: Number(document.getElementById('cf_f').value) || 0,
+    fiber: Number(document.getElementById('cf_fib').value) || 0,
+    sugar: 0,
+    sodium: 250,
+    tags: ['custom']
+  };
+  if (!item.name) return;
+  state.savedFoods.unshift(item);
+  ensureDateLog(state.selectedDate)[state.menuFilters.targetSlot].push({ ...item, qty: 1 });
+  saveState();
+  closeModal();
+  showToast(`Saved & logged ${item.name}!`);
+  render();
+}
+
+function askAIMissingDish() {
+  state.scanState.textInput = (state.menuFilters.query || '').trim();
+  state.scanState.targetSlot = state.menuFilters.targetSlot || 'lunch';
+  switchTab('scan');
+  if (state.scanState.textInput) runScanText();
+}
+
+/*************************************************************************
+ * 10. SCREEN 3: AI MEAL SCANNER (Voice Speech/Audio + Text + Photo)
+ *************************************************************************/
+function hasSpeechRecognition() {
+  return typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+
+function hasMediaRecorder() {
+  return typeof window !== 'undefined' && typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+}
+
+function getEffectiveVoiceMode() {
+  if (state.scanState.voiceMode === 'speech' && !hasSpeechRecognition() && hasMediaRecorder()) return 'audio';
+  if (state.scanState.voiceMode === 'audio' && !hasMediaRecorder() && hasSpeechRecognition()) return 'speech';
+  return state.scanState.voiceMode || 'speech';
+}
+
+function formatTimerSec(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function renderScan() {
+  const s = state.scanState;
+  const hasKey = !!(state.aiConfig.apiKey || '').trim();
+  const mode = getEffectiveVoiceMode();
+  const speechOk = hasSpeechRecognition();
+  const audioOk = hasMediaRecorder();
+  const selectedItems = s.results.filter(x => x.selected);
+  const selCals = Math.round(selectedItems.reduce((a, b) => a + (b.calories || 0) * (b.qty || 1), 0));
+  const selPro = selectedItems.reduce((a, b) => a + (b.protein || 0) * (b.qty || 1), 0).toFixed(1);
+
+  const examples = [
+    '2 aloo paratha + 1 katori dahi + chai',
+    '6 steamed chicken momos + coke zero',
+    '2 boiled eggs + 2 roti + dal tadka'
+  ];
+
+  return `
+    <div class="fade-up space-y-4">
+      <div class="flex items-center justify-between pt-1">
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">AI Meal Scan</h1>
+          <p class="text-xs text-slate-500">Speak, type, or snap your meal</p>
+        </div>
+        ${headerAIPill()}
+      </div>
+
+      ${!hasKey ? `
+        <div class="card p-3.5 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-amber-800 dark:text-amber-200">No Gemini key saved — Live Speech still matches our 360+ food DB offline. Connect AI for photo & AI audio!</span>
+          <button onclick="openAISettingsModal()" class="btn-press shrink-0 bg-[#15803d] text-white text-xs font-bold px-3 py-2 rounded-xl">Connect</button>
+        </div>
+      ` : ''}
+
+      <!-- Meal Slot Selector -->
+      <div class="card p-1 flex gap-1">
+        ${['breakfast','lunch','dinner','snacks'].map(sl => `<button onclick="state.scanState.targetSlot='${sl}'; render();" class="flex-1 py-2 rounded-xl text-xs font-bold capitalize ${s.targetSlot===sl?'bg-[#15803d] text-white':'text-slate-500'}">${sl}</button>`).join('')}
+      </div>
+
+      <!-- VOICE-ASSISTED MEAL LOGGER CARD -->
+      <div id="voiceCard" class="card p-4 space-y-3.5 border-emerald-200/80 dark:border-emerald-900/70">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold flex items-center gap-1.5">
+              <i data-lucide="mic" class="w-4 h-4 text-[#15803d] dark:text-[#22c55e]"></i>
+              Speak Your Meal
+            </h2>
+            <p class="text-[11px] text-slate-500">${mode === 'audio' ? 'Records a voice note for Gemini AI' : 'Live Hindi / Hinglish / English dictation'}</p>
+          </div>
+          <!-- Language Toggle -->
+          <div class="flex rounded-lg border border-[var(--border)] overflow-hidden shrink-0">
+            <button type="button" onclick="setVoiceLang('en-IN')" class="px-2 py-1 text-[10px] font-bold ${s.voiceLang==='en-IN'?'bg-[#15803d] text-white':'text-slate-500'}">EN-IN</button>
+            <button type="button" onclick="setVoiceLang('hi-IN')" class="px-2 py-1 text-[10px] font-bold ${s.voiceLang==='hi-IN'?'bg-[#15803d] text-white':'text-slate-500'}">हिन्दी</button>
+          </div>
+        </div>
+
+        <!-- Mode Switcher (Live Speech vs Direct AI Audio) -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
+          <button type="button" onclick="setVoiceMode('speech')" class="py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 ${mode==='speech'?'bg-[var(--bg-card)] shadow-sm text-[#15803d] dark:text-emerald-300':'text-slate-500'} ${!speechOk?'opacity-50':''}">
+            <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Live Speech
+          </button>
+          <button type="button" onclick="setVoiceMode('audio')" class="py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 ${mode==='audio'?'bg-[var(--bg-card)] shadow-sm text-[#15803d] dark:text-emerald-300':'text-slate-500'} ${!audioOk?'opacity-50':''}">
+            <i data-lucide="audio-waveform" class="w-3.5 h-3.5"></i> AI Voice Note
+          </button>
+        </div>
+
+        <!-- Centered Big Tactile Microphone Button -->
+        <div class="py-2 flex flex-col items-center justify-center gap-3">
+          <div class="relative flex items-center justify-center">
+            <button type="button" id="voiceMicBtn" onclick="toggleVoiceCapture()" ${s.isScanning?'disabled':''}
+              class="btn-press relative z-10 w-20 h-20 rounded-full flex items-center justify-center shadow-lg transition-colors ${s.isListening ? 'bg-rose-600 text-white mic-pulse' : 'bg-gradient-to-br from-[#15803d] to-[#22c55e] text-white'}"
+              aria-label="${s.isListening ? 'Stop recording' : 'Start speaking meal'}">
+              <i data-lucide="${s.isListening ? 'square' : 'mic'}" class="${s.isListening ? 'w-7 h-7 fill-white' : 'w-8 h-8'}"></i>
+            </button>
+          </div>
+
+          <div class="text-center space-y-1">
+            ${s.isListening ? `
+              <div class="flex items-center justify-center gap-1 h-6">
+                <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+              </div>
+              <div class="text-xs font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">
+                ${mode === 'audio' ? 'Recording voice note...' : 'Listening...'} <span id="voiceTimer">${formatTimerSec(s.voiceSeconds)}</span> / 0:45
+              </div>
+              <div class="text-[11px] text-slate-500">Tap the red button when done</div>
+            ` : `
+              <div class="text-xs font-bold">${s.isScanning ? 'Analyzing your meal...' : 'Tap mic & describe what you ate'}</div>
+              <div class="text-[11px] text-slate-500">Example: "Two boiled eggs, one plate poha, and masala chai"</div>
+            `}
+          </div>
+        </div>
+
+        <!-- Live Interim Speech Preview -->
+        <div id="voiceLivePreview" class="${(s.isListening && mode === 'speech') ? '' : 'hidden'} p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-900 dark:text-rose-200 min-h-[38px]">
+          <span class="font-bold">Hearing:</span> <span id="voiceLiveText">${escapeHtml(s.voiceInterim || 'Speak naturally...')}</span>
+        </div>
+
+        <!-- Recorded AI Audio Note Preview Player -->
+        ${s.voiceAudioUrl ? `
+          <div class="p-3 rounded-xl bg-[#f0fdf4] dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-[#15803d] dark:text-emerald-300">
+              <span class="flex items-center gap-1"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Voice Note Ready</span>
+              <button type="button" onclick="clearVoiceAudio()" class="text-rose-600 dark:text-rose-400 underline">Discard</button>
+            </div>
+            <audio controls src="${s.voiceAudioUrl}" class="w-full h-9"></audio>
+            <button type="button" onclick="runScanVoiceAudio()" ${s.isScanning?'disabled':''} class="btn-press w-full py-2.5 rounded-xl bg-[#15803d] text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+              ${s.isScanning ? '<i data-lucide="loader-2" class="w-3.5 h-3.5 spin"></i> Listening & Estimating...' : '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Estimate Calories from Voice Note'}
+            </button>
+          </div>
+        ` : ''}
+
+        <!-- Editable Transcript / Meal Description Box -->
+        <div class="space-y-2 pt-1 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between">
+            <label for="scanTextBox" class="text-[11px] font-bold text-slate-500">Meal Description (Editable)</label>
+            ${s.textInput ? `<button type="button" onclick="clearVoiceInput()" class="text-[11px] font-bold text-slate-400">Clear</button>` : ''}
+          </div>
+          <textarea id="scanTextBox" rows="2" oninput="state.scanState.textInput=this.value"
+            placeholder="Speak above or type here (e.g. 6 steamed chicken momos + 1 cold coffee)"
+            class="w-full bg-transparent border border-[var(--border)] rounded-xl p-3 focus:outline-none focus:border-emerald-500">${escapeHtml(s.textInput || '')}</textarea>
+
+          <!-- Tap-to-try chips -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${examples.map(ex => `<button type="button" onclick="useVoiceExample('${ex.replace(/'/g, "\\'")}')" class="shrink-0 px-2.5 py-1 rounded-full border border-[var(--border)] text-[10px] font-semibold text-slate-600 dark:text-slate-300 bg-[var(--bg-shell)]">+ ${ex}</button>`).join('')}
+          </div>
+
+          <label class="flex items-center justify-between gap-2 text-[11px] text-slate-500 pt-0.5 cursor-pointer">
+            <span>Auto-estimate calories when I stop speaking</span>
+            <input type="checkbox" ${s.voiceAutoEstimate?'checked':''} onchange="state.scanState.voiceAutoEstimate=this.checked; saveState();" class="w-4 h-4 accent-emerald-600 shrink-0" />
+          </label>
+
+          <button type="button" onclick="runScanText()" ${s.isScanning?'disabled':''} class="btn-press w-full py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+            ${s.isScanning ? '<i data-lucide="loader-2" class="w-3.5 h-3.5 spin"></i> Estimating Macros...' : `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ${hasKey ? 'Estimate Calories with AI' : 'Estimate from Offline Food DB'}`}
+          </button>
+        </div>
+
+        ${s.voiceError ? `
+          <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-[11px] leading-relaxed">
+            ${escapeHtml(s.voiceError)}
+          </div>
+        ` : ''}
+
+        ${(!speechOk && !audioOk) ? `
+          <p class="text-[11px] text-slate-500">Tip: On iPhone, tap inside the box above and press the microphone icon on your keyboard to dictate your meal.</p>
+        ` : ''}
+      </div>
+
+      <!-- PHOTO SCAN CARD -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center gap-1.5 text-sm font-extrabold">
+          <i data-lucide="camera" class="w-4 h-4 text-[#15803d] dark:text-[#22c55e]"></i>
+          Snap Your Plate or Thali
+        </div>
+        <input id="camInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="onScanFile(event)" />
+        <input id="galInput" type="file" accept="image/*" class="hidden" onchange="onScanFile(event)" />
+        ${s.imageDataUrl ? `
+          <div class="relative rounded-2xl overflow-hidden max-h-56 bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
+            <img src="${s.imageDataUrl}" class="w-full max-h-56 object-cover" alt="Meal preview" />
+            ${s.isScanning ? `<div class="absolute inset-0 bg-black/25"><div class="scan-line"></div></div>` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="document.getElementById('camInput').click()" class="py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold">Retake</button>
+            <button onclick="runScanPhoto()" ${s.isScanning?'disabled':''} class="py-2.5 rounded-xl bg-[#15803d] text-white text-xs font-bold">${s.isScanning?'Analyzing...':'✨ Scan Photo'}</button>
+          </div>
+        ` : `
+          <div class="border-2 border-dashed border-[var(--border)] rounded-2xl p-5 text-center space-y-3">
+            <div class="text-xs font-semibold text-slate-500">Upload a meal photo for instant AI macro detection</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="document.getElementById('camInput').click()" class="btn-press py-3 rounded-xl bg-[#15803d] text-white text-xs font-bold">Camera</button>
+              <button onclick="document.getElementById('galInput').click()" class="btn-press py-3 rounded-xl border border-[var(--border)] text-xs font-bold">Gallery</button>
+            </div>
+          </div>
+        `}
+      </div>
+
+      ${s.error ? `<div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex justify-between items-center gap-2"><span>${escapeHtml(s.error)}</span><button onclick="openAISettingsModal()" class="underline font-bold shrink-0">Settings</button></div>` : ''}
+
+      <!-- DETECTED ITEMS REVIEW CHECKLIST -->
+      ${s.results.length ? `
+        <div class="card p-4 space-y-3">
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-sm font-bold">Detected Items (${selectedItems.length})</span>
+            ${s.modelUsed ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 truncate max-w-[160px]">${escapeHtml(s.modelUsed)}</span>` : ''}
+          </div>
+          ${s.voiceHeard ? `
+            <div class="p-2.5 rounded-xl bg-[var(--bg-shell)] border border-[var(--border)] text-[11px] text-slate-600 dark:text-slate-300">
+              <span class="font-bold">AI Heard:</span> “${escapeHtml(s.voiceHeard)}”
+            </div>
+          ` : ''}
+          ${s.results.map((it, idx) => `
+            <div class="border border-[var(--border)] rounded-xl p-3 flex items-start gap-2.5">
+              <input type="checkbox" ${it.selected?'checked':''} onchange="state.scanState.results[${idx}].selected=!state.scanState.results[${idx}].selected; render();" class="mt-1 accent-emerald-600 w-4 h-4 shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">${dietDot(it.diet)}<span class="text-xs font-bold truncate">${escapeHtml(it.name)}</span></div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(it.servingLabel || '1 serving')}</div>
+                <div class="text-[11px] font-bold tabular-nums mt-0.5">${Math.round((it.calories||0)*(it.qty||1))} kcal · P${((it.protein||0)*(it.qty||1)).toFixed(1)} C${((it.carbs||0)*(it.qty||1)).toFixed(1)} F${((it.fat||0)*(it.qty||1)).toFixed(1)}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="adjustScanResultQty(${idx}, -0.5)" class="w-7 h-7 rounded-lg border border-[var(--border)] text-xs font-bold">−</button>
+                <span class="text-[11px] font-extrabold tabular-nums w-7 text-center">${it.qty||1}×</span>
+                <button type="button" onclick="adjustScanResultQty(${idx}, 0.5)" class="w-7 h-7 rounded-lg border border-[var(--border)] text-xs font-bold">+</button>
+              </div>
+            </div>
+          `).join('')}
+          <div class="flex items-center justify-between text-xs font-extrabold px-1 tabular-nums">
+            <span>Selected Total</span>
+            <span class="text-[#15803d] dark:text-emerald-400">${selCals} kcal · ${selPro}g P</span>
+          </div>
+          <button onclick="commitScan()" class="btn-press w-full py-3.5 rounded-xl bg-[#15803d] text-white text-xs font-extrabold">Add Selected to ${s.targetSlot}</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+/*************************************************************************
+ * 12. SCREEN 5: PROFILE (AI CONNECTION + BODY GOALS + CHARTS + BACKUP)
+ *************************************************************************/
+function renderProfile() {
+  const p = state.profile;
+  const m = getMetrics();
+  const bmiPct = Math.min(100, Math.max(0, ((m.bmi - 14) / (32 - 14)) * 100));
+
+  return `
+    <div class="fade-up space-y-4">
+      <div class="flex items-center justify-between pt-1">
+        <div><h1 class="text-xl font-extrabold tracking-tight">Profile & Settings</h1><p class="text-xs text-slate-500">Gemini AI · ICMR BMI · Backup</p></div>
+        <button onclick="openInstallGuide()" class="btn-press card px-2.5 py-2 text-xs font-bold text-[#15803d] dark:text-emerald-400">iPhone App</button>
+      </div>
+
+      <!-- PROMINENT GEMINI AI CONNECTION CARD -->
+      ${renderAIConnectionCard('prof')}
+
+      <!-- BODY PROFILE, ICMR BMI & GOALS -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div><div class="text-[10px] font-bold uppercase text-slate-400">Asian-Indian ICMR BMI</div><div class="flex items-center gap-2"><span class="text-2xl font-extrabold tabular-nums">${m.bmi}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.icmrBadge}">${m.icmrCat}</span></div></div>
+          <div class="text-right text-[11px] text-slate-500">Healthy: <b>${m.healthyMinKg}–${m.healthyMaxKg} kg</b></div>
+        </div>
+        <div class="relative h-2.5 rounded-full overflow-hidden flex">
+          <div class="bg-sky-400" style="width:25%"></div><div class="bg-emerald-500" style="width:25%"></div>
+          <div class="bg-amber-400" style="width:12%"></div><div class="bg-rose-500" style="width:38%"></div>
+          <div class="absolute top-0 bottom-0 w-1 bg-slate-900 dark:bg-white" style="left:${bmiPct}%"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Age</span><input id="p_age" type="number" value="${p.age}" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2" /></label>
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Sex</span><select id="p_sex" class="w-full bg-[var(--bg-card)] border border-[var(--border)] rounded-xl px-3 py-2"><option value="male" ${p.sex==='male'?'selected':''}>Male</option><option value="female" ${p.sex==='female'?'selected':''}>Female</option></select></label>
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Height (cm)</span><input id="p_height" type="number" value="${p.heightCm}" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2" /></label>
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Current Weight (kg)</span><input id="p_weight" type="number" step="0.1" value="${p.weightKg}" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2" /></label>
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Target Weight (kg)</span><input id="p_target" type="number" step="0.1" value="${p.targetWeightKg}" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2" /></label>
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Daily Budget (₹)</span><input id="p_budget" type="number" value="${p.dailyBudgetINR}" class="w-full bg-transparent border border-[var(--border)] rounded-xl px-3 py-2" /></label>
+        </div>
+
+        <label class="text-xs block"><span class="text-slate-500 block mb-1">Activity Level</span>
+          <select id="p_activity" class="w-full bg-[var(--bg-card)] border border-[var(--border)] rounded-xl px-3 py-2">
+            <option value="1.2" ${p.activity==1.2?'selected':''}>Sedentary</option>
+            <option value="1.375" ${p.activity==1.375?'selected':''}>Lightly Active</option>
+            <option value="1.55" ${p.activity==1.55?'selected':''}>Moderate</option>
+            <option value="1.725" ${p.activity==1.725?'selected':''}>Very Active</option>
+            <option value="1.9" ${p.activity==1.9?'selected':''}>Athlete</option>
+          </select>
+        </label>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Body Type</span>
+            <select id="p_bodyType" class="w-full bg-[var(--bg-card)] border border-[var(--border)] rounded-xl px-3 py-2">
+              <option value="ectomorph" ${p.bodyType==='ectomorph'?'selected':''}>Ectomorph (50/25/25)</option>
+              <option value="mesomorph" ${p.bodyType==='mesomorph'?'selected':''}>Mesomorph (40/30/30)</option>
+              <option value="endomorph" ${p.bodyType==='endomorph'?'selected':''}>Endomorph (25/35/40)</option>
+              <option value="balanced" ${p.bodyType==='balanced'?'selected':''}>Balanced (45/25/30)</option>
+            </select>
+          </label>
+          <label class="text-xs"><span class="text-slate-500 block mb-1">Role</span>
+            <select id="p_role" class="w-full bg-[var(--bg-card)] border border-[var(--border)] rounded-xl px-3 py-2">
+              <option value="student" ${p.role==='student'?'selected':''}>Student</option>
+              <option value="professional" ${p.role==='professional'?'selected':''}>Working Pro</option>
+              <option value="homemaker" ${p.role==='homemaker'?'selected':''}>Homemaker</option>
+            </select>
+          </label>
+        </div>
+
+        <button onclick="saveProfileGoals()" class="btn-press w-full py-3.5 rounded-xl bg-[#15803d] dark:bg-[#22c55e] text-white dark:text-[#052e16] text-sm font-extrabold shadow-md">
+          Save Profile & Recalculate Goals
+        </button>
+      </div>
+
+      <!-- Data & Backup -->
+      <div class="card p-4 space-y-2.5">
+        <div class="text-xs font-extrabold uppercase text-slate-500">Data & Appearance</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackup()" class="btn-press py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold">Export JSON</button>
+          <button onclick="document.getElementById('jsonImportInput').click()" class="btn-press py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold">Import JSON</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="loadSampleDay()" class="btn-press py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold">Load Demo Day</button>
+          <button onclick="toggleDarkMode()" class="btn-press py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold">${state.darkMode?'Light Mode':'Dark Mode'}</button>
+        </div>
+        <button onclick="showConfirm('Reset App?','This clears all saved logs and settings.',()=>{localStorage.removeItem(STORAGE_KEY); state=structuredClone(DEFAULT_STATE); applyTheme(); render(); showToast('App reset');})" class="w-full py-2 text-xs font-bold text-rose-600">Reset All Data</button>
+      </div>
+    </div>
+  `;
+}
+
+function saveProfileGoals() {
+  state.profile.age = Number(document.getElementById('p_age').value) || 21;
+  state.profile.sex = document.getElementById('p_sex').value;
+  state.profile.heightCm = Number(document.getElementById('p_height').value) || 173;
+  state.profile.weightKg = Number(document.getElementById('p_weight').value) || 60;
+  state.profile.targetWeightKg = Number(document.getElementById('p_target').value) || 65;
+  state.profile.dailyBudgetINR = Number(document.getElementById('p_budget').value) || 300;
+  state.profile.activity = Number(document.getElementById('p_activity').value) || 1.55;
+  state.profile.bodyType = document.getElementById('p_bodyType').value;
+  state.profile.role = document.getElementById('p_role').value;
+  saveState();
+  const m = getMetrics();
+  showToast(`Profile saved! New goal: ${m.targetCalories} kcal · ${m.proteinG}g P`);
+  render();
+}
+
+/*************************************************************************
+ * VOICE CAPTURE ENGINE (Web Speech API + MediaRecorder -> Gemini Audio)
+ *************************************************************************/
+let activeRecognition = null;
+let activeMediaRecorder = null;
+let activeMediaStream = null;
+let activeAudioChunks = [];
+let voiceTimerHandle = null;
+let voiceBaseText = '';
+let voiceFinalTranscript = '';
+let voiceSkipAutoRun = false;
+
+function openVoiceScanner() {
+  state.activeTab = 'scan';
+  state.scanState.targetSlot = state.menuFilters.targetSlot || 'lunch';
+  render();
+  const scroll = document.getElementById('mainScroll');
+  if (scroll) scroll.scrollTop = 0;
+  setTimeout(() => {
+    const el = document.getElementById('voiceCard');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 80);
+}
+
+function setVoiceMode(mode) {
+  if (state.scanState.isListening) stopVoiceCapture(false);
+  if (mode === 'speech' && !hasSpeechRecognition()) {
+    state.scanState.voiceError = 'Live Speech API is unavailable in this browser view. Using AI Voice Note mode instead.';
+    state.scanState.voiceMode = hasMediaRecorder() ? 'audio' : 'speech';
+  } else if (mode === 'audio' && !hasMediaRecorder()) {
+    state.scanState.voiceError = 'Direct audio recording is unavailable here. Use Live Speech or your iPhone keyboard mic.';
+    state.scanState.voiceMode = 'speech';
+  } else {
+    state.scanState.voiceError = '';
+    state.scanState.voiceMode = mode;
+  }
+  render();
+}
+
+function setVoiceLang(lang) {
+  state.scanState.voiceLang = lang;
+  if (state.scanState.isListening) stopVoiceCapture(false);
+  render();
+}
+
+function useVoiceExample(txt) {
+  state.scanState.textInput = txt;
+  state.scanState.voiceError = '';
+  render();
+}
+
+function clearVoiceInput() {
+  state.scanState.textInput = '';
+  state.scanState.voiceInterim = '';
+  state.scanState.voiceHeard = '';
+  state.scanState.voiceError = '';
+  render();
+}
+
+function clearVoiceAudio() {
+  if (state.scanState.voiceAudioUrl) {
+    try { URL.revokeObjectURL(state.scanState.voiceAudioUrl); } catch {}
+  }
+  state.scanState.voiceAudioUrl = null;
+  state.scanState.voiceAudioBase64 = null;
+  render();
+}
+
+function pickAudioMimeType() {
+  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+  const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+  return candidates.find(t => MediaRecorder.isTypeSupported(t)) || '';
+}
+
+function startVoiceTimer() {
+  clearInterval(voiceTimerHandle);
+  state.scanState.voiceSeconds = 0;
+  voiceTimerHandle = setInterval(() => {
+    state.scanState.voiceSeconds += 1;
+    const tEl = document.getElementById('voiceTimer');
+    if (tEl) tEl.textContent = formatTimerSec(state.scanState.voiceSeconds);
+    if (state.scanState.voiceSeconds >= 45) stopVoiceCapture(true);
+  }, 1000);
+}
+
+function stopVoiceTimer() {
+  clearInterval(voiceTimerHandle);
+  voiceTimerHandle = null;
+}
+
+function releaseMicTracks() {
+  if (activeMediaStream) {
+    activeMediaStream.getTracks().forEach(t => { try { t.stop(); } catch {} });
+    activeMediaStream = null;
+  }
+}
+
+function toggleVoiceCapture() {
+  if (state.scanState.isListening) {
+    stopVoiceCapture(true);
+    return;
+  }
+  const mode = getEffectiveVoiceMode();
+  state.scanState.voiceError = '';
+  state.scanState.error = '';
+  if (mode === 'audio') startAudioRecording();
+  else startSpeechRecognition();
+}
+
+function startSpeechRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    if (hasMediaRecorder()) {
+      state.scanState.voiceMode = 'audio';
+      state.scanState.voiceError = 'Live Speech is unsupported on this iOS view — switched to AI Voice Note mode!';
+      render();
+      startAudioRecording();
+      return;
+    }
+    state.scanState.voiceError = 'Voice recognition is not supported here. Tap the text box and use the iPhone keyboard microphone.';
+    render();
+    return;
+  }
+
+  voiceSkipAutoRun = false;
+  voiceBaseText = (state.scanState.textInput || '').trim();
+  voiceFinalTranscript = '';
+  state.scanState.voiceInterim = '';
+
+  try {
+    const rec = new SR();
+    activeRecognition = rec;
+    rec.lang = state.scanState.voiceLang || 'en-IN';
+    rec.interimResults = true;
+    rec.continuous = true;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => {
+      state.scanState.isListening = true;
+      startVoiceTimer();
+      render();
+    };
+
+    rec.onresult = (event) => {
+      // Rebuild from event.results each tick to prevent duplicated phrases on iOS Safari
+      let finals = '';
+      let interim = '';
+      for (let i = 0; i < event.results.length; i++) {
+        const piece = event.results[i][0]?.transcript || '';
+        if (event.results[i].isFinal) finals += piece + ' ';
+        else interim += piece;
+      }
+      voiceFinalTranscript = finals.trim();
+      const combined = [voiceBaseText, voiceFinalTranscript].filter(Boolean).join(', ');
+      state.scanState.textInput = combined;
+      state.scanState.voiceInterim = (finals + interim).trim();
+
+      const liveEl = document.getElementById('voiceLiveText');
+      if (liveEl) liveEl.textContent = state.scanState.voiceInterim || 'Speak naturally...';
+      const box = document.getElementById('scanTextBox');
+      if (box) box.value = combined;
+    };
+
+    rec.onerror = (e) => {
+      if (e.error === 'no-speech') return;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        state.scanState.voiceError = 'Microphone blocked. On iPhone: Settings → Safari → Microphone → Allow, then retry.';
+      } else if (e.error === 'network') {
+        state.scanState.voiceError = 'Speech service hit a network hiccup. Try "AI Voice Note" mode instead.';
+      } else if (e.error !== 'aborted') {
+        state.scanState.voiceError = `Voice error (${e.error}). Try AI Voice Note mode or keyboard dictation.`;
+      }
+    };
+
+    rec.onend = () => {
+      stopVoiceTimer();
+      const finalPiece = (voiceFinalTranscript || state.scanState.voiceInterim || '').trim();
+      if (finalPiece && !state.scanState.textInput.includes(finalPiece)) {
+        state.scanState.textInput = [voiceBaseText, finalPiece].filter(Boolean).join(', ');
+      }
+      state.scanState.isListening = false;
+      state.scanState.voiceInterim = '';
+      activeRecognition = null;
+      const shouldRun = !voiceSkipAutoRun && state.scanState.voiceAutoEstimate && !!(state.scanState.textInput || '').trim();
+      render();
+      if (shouldRun) runScanText();
+    };
+
+    rec.start();
+  } catch (err) {
+    stopVoiceTimer();
+    state.scanState.isListening = false;
+    activeRecognition = null;
+    state.scanState.voiceError = 'Could not start microphone. Try switching to AI Voice Note mode.';
+    render();
+  }
+}
+
+async function startAudioRecording() {
+  if (!hasMediaRecorder()) {
+    state.scanState.voiceError = 'Audio recording is unavailable on this browser.';
+    render();
+    return;
+  }
+  voiceSkipAutoRun = false;
+  clearVoiceAudio();
+  activeAudioChunks = [];
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    activeMediaStream = stream;
+    const chosenMime = pickAudioMimeType();
+    const rec = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+    activeMediaRecorder = rec;
+
+    rec.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) activeAudioChunks.push(ev.data);
+    };
+
+    rec.onstop = () => {
+      stopVoiceTimer();
+      releaseMicTracks();
+      const rawMime = (rec.mimeType || chosenMime || 'audio/mp4').split(';')[0];
+      const blob = new Blob(activeAudioChunks, { type: rawMime });
+      activeAudioChunks = [];
+      activeMediaRecorder = null;
+      state.scanState.isListening = false;
+
+      if (voiceSkipAutoRun || blob.size < 256) {
+        render();
+        return;
+      }
+
+      state.scanState.voiceAudioMime = rawMime;
+      state.scanState.voiceAudioUrl = URL.createObjectURL(blob);
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const resStr = String(reader.result || '');
+        state.scanState.voiceAudioBase64 = resStr.split(',')[1] || null;
+        render();
+        if (state.scanState.voiceAutoEstimate && (state.aiConfig.apiKey || '').trim()) {
+          runScanVoiceAudio();
+        } else if (!(state.aiConfig.apiKey || '').trim()) {
+          state.scanState.voiceError = 'Voice note recorded! Connect a free Gemini key to transcribe & estimate audio, or switch to Live Speech for offline matching.';
+          render();
+        }
+      };
+      reader.readAsDataURL(blob);
+    };
+
+    rec.start();
+    state.scanState.isListening = true;
+    startVoiceTimer();
+    render();
+  } catch (err) {
+    releaseMicTracks();
+    stopVoiceTimer();
+    state.scanState.isListening = false;
+    state.scanState.voiceError = 'Microphone permission denied. On iPhone: Settings → Safari → Microphone → Allow.';
+    render();
+  }
+}
+
+function stopVoiceCapture(allowAutoRun = true) {
+  voiceSkipAutoRun = !allowAutoRun;
+  stopVoiceTimer();
+  if (activeRecognition) {
+    try { activeRecognition.stop(); } catch {}
+  } else if (activeMediaRecorder && activeMediaRecorder.state !== 'inactive') {
+    try { activeMediaRecorder.stop(); } catch {}
+  } else {
+    releaseMicTracks();
+    state.scanState.isListening = false;
+    render();
+  }
+}
+
+async function runScanVoiceAudio() {
+  if (!state.scanState.voiceAudioBase64) return showToast('Record a voice note first');
+  if (!(state.aiConfig.apiKey || '').trim()) {
+    state.scanState.error = 'Connect a Gemini API key in Settings to analyze voice audio directly.';
+    openAISettingsModal();
+    return;
+  }
+  state.scanState.isScanning = true;
+  state.scanState.error = '';
+  state.scanState.voiceError = '';
+  render();
+  try {
+    const prompt = 'Listen carefully to this spoken meal log (may be Indian English, Hindi, or Hinglish). Transcribe exactly what the speaker ate and estimate realistic calories and macros for each dish (Indian/global portions). Return STRICT JSON only: {"transcript":"","items":[{"name":"","servingLabel":"","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"priceINR":0,"diet":"veg"}]}';
+    const res = await callGemini([
+      { text: prompt },
+      { inline_data: { mime_type: state.scanState.voiceAudioMime || 'audio/mp4', data: state.scanState.voiceAudioBase64 } }
+    ], true, { timeoutMs: 32000 });
+    const heard = (res.data.transcript || '').trim();
+    state.scanState.voiceHeard = heard;
+    if (heard) state.scanState.textInput = heard;
+    state.scanState.modelUsed = res.modelUsed + ' · Voice';
+    state.scanState.results = (res.data.items || []).map((x, i) => ({ ...x, id: 'va_' + Date.now() + i, qty: 1, selected: true }));
+    if (!state.scanState.results.length) {
+      state.scanState.voiceError = 'Could not detect clear food items. Try speaking closer to the mic or editing the description.';
+    } else {
+      showToast(`Estimated ${state.scanState.results.length} item(s) via voice!`);
+    }
+  } catch (err) {
+    state.scanState.error = friendlyGeminiError(err?.status ?? 0, getEffectiveModel());
+  } finally {
+    state.scanState.isScanning = false;
+    render();
+  }
+}
+
+// Lightweight local Indian/global speech-text matcher used when no API key is configured
+function offlineEstimateFromText(rawText) {
+  const numWords = {
+    a: 1, an: 1, one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3,
+    four: 4, char: 4, five: 5, paanch: 5, six: 6, chhe: 6, seven: 7, saat: 7,
+    eight: 8, aath: 8, half: 0.5, aadha: 0.5, adha: 0.5, dedh: 1.5, dhai: 2.5
+  };
+  const stopWords = new Set(['i', 'had', 'ate', 'eaten', 'my', 'some', 'with', 'of', 'the', 'plate', 'bowl', 'katori', 'cup', 'glass', 'pc', 'pcs', 'piece', 'pieces', 'for', 'breakfast', 'lunch', 'dinner', 'snack', 'snacks', 'today', 'morning', 'night', 'evening']);
+  const foods = getAllFoods();
+  const clauses = rawText.toLowerCase().split(/[,+&\n]|(?:\band\b|\baur\b|\bwith\b|\bke saath\b)/i).map(c => c.trim()).filter(Boolean);
+  const found = [];
+
+  for (const clause of clauses) {
+    let qty = 1;
+    const numMatch = clause.match(/(?:^|\s)(\d+(?:\.\d+)?)\b/);
+    if (numMatch) {
+      qty = Math.min(20, Math.max(0.5, Number(numMatch[1])));
+    } else {
+      const firstWord = clause.split(/\s+/)[0];
+      if (numWords[firstWord]) qty = numWords[firstWord];
+    }
+
+    const tokens = clause
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter(t => t && !/^\d+$/.test(t) && !numWords[t] && !stopWords.has(t))
+      .map(t => SYNONYMS[t] || t);
+    if (!tokens.length) continue;
+
+    let best = null;
+    let bestScore = 0;
+    for (const f of foods) {
+      const hay = f.name.toLowerCase();
+      let score = 0;
+      for (const tk of tokens) {
+        if (hay.includes(tk)) score += tk.length >= 4 ? 2 : 1;
+        else if (tk.endsWith('s') && hay.includes(tk.slice(0, -1))) score += 1.5;
+      }
+      // Prefer singular serving ("1 pc") when user specifies qty > 1 (e.g., "6 momos" or "2 eggs")
+      if (qty > 1 && /\b1\s*(?:pc|dosa|idli|large|med|roti|egg|slice)\b/i.test(f.servingLabel)) score += 0.6;
+      if (score > bestScore) { bestScore = score; best = f; }
+    }
+
+    if (best && bestScore >= 1.5) {
+      // Avoid double-multiplying if user asked for "6 momos" and matched a "6 pcs" plate
+      let finalQty = qty;
+      const plateMatch = best.servingLabel.match(/\b(\d+)\s*pcs?\b/i);
+      if (plateMatch && qty === Number(plateMatch[1]) && qty > 1) finalQty = 1;
+      found.push({ ...best, id: 'off_' + Date.now() + found.length, qty: finalQty, selected: true });
+    }
+  }
+  return found;
+}
+
+function adjustScanResultQty(idx, delta) {
+  const it = state.scanState.results[idx];
+  if (!it) return;
+  it.qty = Math.max(0.5, Number(((it.qty || 1) + delta).toFixed(1)));
+  render();
+}
+
+function onScanFile(e) {
+  const file = e.target.files?.[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 1024;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      const jpeg = canvas.toDataURL('image/jpeg', 0.8);
+      state.scanState.imageDataUrl = jpeg;
+      state.scanState.imageBase64 = jpeg.split(',')[1];
+      state.scanState.results = []; state.scanState.error = ''; render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function runScanPhoto() {
+  state.scanState.isScanning = true; state.scanState.error = ''; state.scanState.voiceHeard = ''; render();
+  try {
+    const res = await callGemini([
+      { text: 'Identify each food item in this Indian/global meal photo. Return STRICT JSON only: {"items":[{"name":"","servingLabel":"","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"priceINR":0,"diet":"veg"}]}' },
+      { inline_data: { mime_type: 'image/jpeg', data: state.scanState.imageBase64 } }
+    ], true);
+    state.scanState.modelUsed = res.modelUsed;
+    state.scanState.results = (res.data.items || []).map((x, i) => ({ ...x, id: 'sc_'+Date.now()+i, qty: 1, selected: true }));
+  } catch (err) {
+    state.scanState.error = friendlyGeminiError(err?.status ?? 0, getEffectiveModel());
+  } finally { state.scanState.isScanning = false; render(); }
+}
+
+async function runScanText() {
+  const txt = (state.scanState.textInput || '').trim();
+  if (!txt) return showToast('Speak or describe your meal first');
+  state.scanState.isScanning = true;
+  state.scanState.error = '';
+  state.scanState.voiceError = '';
+  state.scanState.voiceHeard = txt;
+  render();
+
+  // Offline local DB fallback when no Gemini API key is saved
+  if (!(state.aiConfig.apiKey || '').trim()) {
+    const localHits = offlineEstimateFromText(txt);
+    state.scanState.isScanning = false;
+    state.scanState.modelUsed = 'Offline DB Match';
+    state.scanState.results = localHits;
+    if (!localHits.length) {
+      state.scanState.voiceError = 'No close offline match found. Connect a free Gemini key for full AI meal estimation!';
+    } else {
+      showToast(`Matched ${localHits.length} item(s) offline!`);
+    }
+    render();
+    return;
+  }
+
+  try {
+    const res = await callGemini([{ text: `Parse "${txt}" into food items with realistic nutrition for India. Return STRICT JSON only: {"items":[{"name":"","servingLabel":"","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"priceINR":0,"diet":"veg"}]}` }], true);
+    state.scanState.modelUsed = res.modelUsed;
+    state.scanState.results = (res.data.items || []).map((x, i) => ({ ...x, id: 'st_'+Date.now()+i, qty: 1, selected: true }));
+    showToast(`Estimated ${state.scanState.results.length} item(s)!`);
+  } catch (err) {
+    const fallbackHits = offlineEstimateFromText(txt);
+    if (fallbackHits.length) {
+      state.scanState.modelUsed = 'Offline DB Fallback';
+      state.scanState.results = fallbackHits;
+      state.scanState.error = friendlyGeminiError(err?.status ?? 0, getEffectiveModel()) + ' Showing offline matches below.';
+    } else {
+      state.scanState.error = friendlyGeminiError(err?.status ?? 0, getEffectiveModel());
+    }
+  } finally { state.scanState.isScanning = false; render(); }
+}
+
+function commitScan() {
+  const picked = state.scanState.results.filter(x => x.selected);
+  if (!picked.length) return showToast('Select at least one item');
+  picked.forEach(it => ensureDateLog(state.selectedDate)[state.scanState.targetSlot].push({ ...it }));
+  state.scanState.results = [];
+  state.scanState.textInput = '';
+  state.scanState.voiceHeard = '';
+  if (state.scanState.voiceAudioUrl) {
+    try { URL.revokeObjectURL(state.scanState.voiceAudioUrl); } catch {}
+  }
+  state.scanState.voiceAudioUrl = null;
+  state.scanState.voiceAudioBase64 = null;
+  saveState(); showToast(`Logged ${picked.length} item(s)!`); switchTab('today');
+}
+function switchTab(t) {
+  if (state.activeTab === 'scan' && t !== 'scan' && state.scanState.isListening) {
+    stopVoiceCapture(false);
+  }
+  state.activeTab = t;
+  document.getElementById('mainScroll').scrollTop = 0;
+  render();
+}
+
+/*************************************************************************
+ * 11. SCREEN 4: AI COACH, GOAL PACING ENGINE & NEXT-MEAL RECOMMENDER
+ *************************************************************************/
+const PACE_TIERS = [
+  { key: 'gentle', label: 'Gentle', absDelta: 250, desc: 'Easy & sustainable' },
+  { key: 'steady', label: 'Steady', absDelta: 500, desc: 'Recommended pace' },
+  { key: 'aggressive', label: 'Aggressive', absDelta: 750, desc: 'Strict tracking' },
+  { key: 'extreme', label: 'Extreme', absDelta: 1000, desc: 'Max speed' }
+];
+
+const QUICK_COMBOS = [
+  { name: '2 Boiled Eggs + 2 Roti + Dal Tadka', servingLabel: 'Budget high-protein plate', calories: 484, protein: 25.6, carbs: 56.6, fat: 16.6, fiber: 9.5, sugar: 1.9, sodium: 534, priceINR: 53, diet: 'egg', role: 'student' },
+  { name: 'Boiled Soya Chunks + White Rice + Curd', servingLabel: 'Hostel veg muscle bowl', calories: 444, protein: 32.4, carbs: 64.2, fat: 5.8, fiber: 6.4, sugar: 6.8, sodium: 74, priceINR: 35, diet: 'veg', role: 'student' },
+  { name: '6 Steamed Chicken Momos + Whey Shake', servingLabel: 'Evening recovery combo', calories: 471, protein: 44.0, carbs: 43.3, fat: 12.3, fiber: 2.4, sugar: 2.8, sodium: 990, priceINR: 155, diet: 'nonveg', role: 'professional' },
+  { name: 'Paneer Bhurji + 2 Roti + Chaas', servingLabel: 'Quick balanced thali', calories: 474, protein: 23.1, carbs: 45.8, fat: 22.0, fiber: 6.2, sugar: 5.6, sodium: 730, priceINR: 92, diet: 'veg', role: 'homemaker' }
+];
+
+function setPaceTier(key) {
+  const m = getMetrics();
+  const tier = PACE_TIERS.find(t => t.key === key) || PACE_TIERS[1];
+  state.goalPlan.paceKey = key;
+  state.goalPlan.dailyDelta = m.mode === 'loss' ? -tier.absDelta : (m.mode === 'gain' ? tier.absDelta : 0);
+  const newMetrics = getMetrics();
+  if (newMetrics.estWeeks > 0) state.goalPlan.weeks = Math.min(52, Math.max(4, newMetrics.estWeeks));
+  saveState();
+  render();
+}
+
+function buildWeightCurveSVG(m) {
+  const startW = state.profile.weightKg || 60;
+  const endW = state.profile.targetWeightKg || startW;
+  const minW = Math.min(startW, endW) - 1;
+  const maxW = Math.max(startW, endW) + 1;
+  const span = Math.max(1, maxW - minW);
+  const yOf = w => (68 - ((w - minW) / span) * 52).toFixed(1);
+  const y1 = yOf(startW);
+  const y2 = yOf(endW);
+  const weeks = m.mode === 'maintain' ? 12 : Math.max(1, m.estWeeks);
+  return `
+    <svg viewBox="0 0 280 82" class="w-full h-20">
+      <defs>
+        <linearGradient id="goalGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#15803d" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#15803d" stop-opacity="0.0" />
+        </linearGradient>
+      </defs>
+      <path d="M 22 ${y1} L 258 ${y2} L 258 72 L 22 72 Z" fill="url(#goalGrad)" />
+      <line x1="22" y1="${y1}" x2="258" y2="${y2}" stroke="#15803d" stroke-width="3" stroke-linecap="round" />
+      <circle cx="22" cy="${y1}" r="4.5" fill="#15803d" />
+      <circle cx="258" cy="${y2}" r="4.5" fill="#22c55e" stroke="#15803d" stroke-width="1.5" />
+      <text x="22" y="${Math.max(12, Number(y1) - 8)}" font-size="10" font-weight="700" fill="currentColor" text-anchor="start">${startW}kg</text>
+      <text x="258" y="${Math.max(12, Number(y2) - 8)}" font-size="10" font-weight="700" fill="#15803d" text-anchor="end">${endW}kg</text>
+      <text x="22" y="80" font-size="9" fill="#64748b">Now</text>
+      <text x="258" y="80" font-size="9" fill="#64748b" text-anchor="end">~${weeks} wk (${(weeks / 4.3).toFixed(1)} mo)</text>
+    </svg>
+  `;
+}
+
+function renderCoach() {
+  const m = getMetrics();
+  const t = getDayTotals(state.selectedDate);
+  const remKcal = Math.max(0, m.targetCalories - t.calories);
+  const remP = Math.max(0, Math.round(m.proteinG - t.protein));
+  const remBudget = Math.max(0, state.profile.dailyBudgetINR - t.priceINR);
+  const sliderWeeks = Math.min(52, Math.max(4, state.goalPlan.weeks || m.estWeeks || 10));
+
+  return `
+    <div class="fade-up space-y-4">
+      <div class="flex items-center justify-between pt-1">
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">AI Coach</h1>
+          <p class="text-xs text-slate-500">Goal pacing · Macro swaps · Chat</p>
+        </div>
+        ${headerAIPill()}
+      </div>
+
+      <!-- Weight Goal Pacing & Severity Engine -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-slate-400">Weight Roadmap</div>
+            <div class="text-base font-extrabold tabular-nums">${state.profile.weightKg} kg → ${state.profile.targetWeightKg} kg</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase bg-[#f0fdf4] dark:bg-emerald-950/60 text-[#15803d] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">
+            ${m.mode === 'maintain' ? 'Maintain' : `${m.mode} · ${Math.abs(m.weeklyKg)} kg/wk`}
+          </span>
+        </div>
+
+        ${buildWeightCurveSVG(m)}
+
+        <div class="grid grid-cols-2 gap-2">
+          ${PACE_TIERS.map(tier => `
+            <button type="button" onclick="setPaceTier('${tier.key}')" class="btn-press p-2.5 rounded-xl border text-left ${state.goalPlan.paceKey === tier.key ? 'bg-[#f0fdf4] dark:bg-emerald-950/50 border-[#15803d] dark:border-emerald-500' : 'border-[var(--border)]'}">
+              <div class="flex justify-between items-center text-xs font-extrabold">
+                <span>${tier.label}</span>
+                <span class="text-[10px] text-[#15803d] dark:text-emerald-400 tabular-nums">${m.mode === 'loss' ? '-' : '+'}${tier.absDelta}</span>
+              </div>
+              <div class="text-[10px] text-slate-500">${tier.desc}</div>
+            </button>
+          `).join('')}
+        </div>
+
+        ${m.mode !== 'maintain' ? `
+          <div class="space-y-1 pt-1">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span>Custom Timeline</span>
+              <span class="text-[#15803d] dark:text-emerald-400 tabular-nums">${sliderWeeks} wks (~${(sliderWeeks / 4.3).toFixed(1)} mo) · ${m.targetCalories} kcal/d</span>
+            </div>
+            <input type="range" min="4" max="52" value="${sliderWeeks}" oninput="setCustomWeeks(Number(this.value))" class="w-full" />
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Remaining Macro Gap & Next-Meal Recommender -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Next Meal Suggestions</h2>
+            <p class="text-[11px] text-slate-500 tabular-nums">Need <b>${remKcal} kcal</b> & <b>${remP}g P</b> · ₹${remBudget} left</p>
+          </div>
+          <button type="button" onclick="askAIChef()" class="btn-press px-3 py-2 rounded-xl bg-[#15803d] text-white text-[11px] font-bold flex items-center gap-1">
+            <i data-lucide="chef-hat" class="w-3.5 h-3.5"></i> AI Chef
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          ${QUICK_COMBOS.map((cb, i) => `
+            <div class="border border-[var(--border)] rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">${dietDot(cb.diet)}<span class="text-xs font-bold truncate">${escapeHtml(cb.name)}</span></div>
+                <div class="text-[10px] text-slate-500 tabular-nums">${cb.calories} kcal · P${cb.protein}g · ₹${cb.priceINR}</div>
+              </div>
+              <button type="button" onclick="quickLogCombo(${i})" class="btn-press shrink-0 px-2.5 py-1.5 rounded-lg bg-[#f0fdf4] dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900 text-[#15803d] dark:text-emerald-300 text-[10px] font-extrabold">+ Log</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Interactive AI Coach Chat -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5 text-sm font-extrabold">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#15803d] dark:text-[#22c55e]"></i> Coach Chat
+          </div>
+          <span class="text-[10px] text-slate-500 capitalize">${state.profile.role} · ${state.profile.bodyType}</span>
+        </div>
+
+        <div id="coachMessages" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+          ${state.coachChat.map(msg => `
+            <div class="flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[88%] px-3 py-2 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${msg.role === 'user' ? 'bg-[#15803d] text-white rounded-br-sm' : 'bg-[var(--bg-shell)] border border-[var(--border)] rounded-bl-sm'}">${escapeHtml(msg.text)}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <form onsubmit="submitCoachForm(event)" class="flex gap-2 pt-1">
+          <input id="coachInput" type="text" placeholder="Ask about protein, momos, diet..." class="flex-1 bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          <button type="submit" class="btn-press px-4 rounded-xl bg-[#15803d] text-white text-xs font-extrabold">Send</button>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+function quickLogCombo(i) {
+  const cb = QUICK_COMBOS[i];
+  if (!cb) return;
+  ensureDateLog(state.selectedDate).dinner.push({ ...cb, qty: 1 });
+  saveState();
+  showToast('Combo logged to Dinner!');
+  switchTab('today');
+}
+
+async function askAIChef() {
+  const m = getMetrics(), t = getDayTotals(state.selectedDate);
+  const q = `Suggest 2 quick ${state.profile.role} Indian meals under ₹${Math.round(state.profile.dailyBudgetINR/2)} to fill my remaining ${Math.max(0,m.targetCalories-t.calories)} kcal and ${Math.max(0,Math.round(m.proteinG-t.protein))}g protein gap.`;
+  sendCoachMessage(q);
+}
+
+function submitCoachForm(e) {
+  e.preventDefault(); const inp = document.getElementById('coachInput'); const q = inp.value.trim(); if (!q) return; inp.value = ''; sendCoachMessage(q);
+}
+async function sendCoachMessage(q) {
+  state.coachChat.push({ role: 'user', text: q }); render();
+  const m = getMetrics(), t = getDayTotals(state.selectedDate);
+  const ctx = `BMI ${m.bmi} (${m.icmrCat}), ${state.profile.bodyType}, ${state.profile.role}, ₹${state.profile.dailyBudgetINR}/day, ${state.profile.weightKg}->${state.profile.targetWeightKg}kg (${m.mode}, ${state.goalPlan.paceKey}), Eaten ${t.calories}/${m.targetCalories} kcal, P ${t.protein}/${m.proteinG}g.`;
+  try {
+    const res = await callGemini([{ text: `You are ThaliTrack AI Coach (concise, motivating Indian nutritionist). Context: ${ctx}\nUser: ${q}\nReply in 3-5 short lines with exact Indian/global foods & portions.` }], false);
+    state.coachChat.push({ role: 'assistant', text: `${res.data}\n\n— ${res.modelUsed}` });
+  } catch {
+    state.coachChat.push({ role: 'assistant', text: `You have ${Math.max(0,m.targetCalories-t.calories)} kcal & ${Math.max(0,Math.round(m.proteinG-t.protein))}g protein left today. Easy ₹-friendly picks: Boiled Soya Chunks + Rice, 2 Eggs + 2 Roti, or 6 Steamed Chicken Momos (351 kcal, 20g P). (Connect Gemini key for live AI replies!)` });
+  }
+  saveState(); render();
+  const box = document.getElementById('coachMessages'); if (box) box.scrollTop = box.scrollHeight;
+}
+
+function setCustomWeeks(w) {
+  const m = getMetrics(); if (m.mode === 'maintain') return;
+  state.goalPlan.paceKey = 'custom';
+  state.goalPlan.dailyDelta = Math.round(((m.diffKg * m.kcalPerKg) / (w * 7)) / 25) * 25;
+  state.goalPlan.weeks = w; saveState(); render();
+}
+function loadSampleDay() {
+  const log = ensureDateLog(state.selectedDate);
+  const find = n => HYDRATED_FOODS.find(x => x.name.includes(n)) || HYDRATED_FOODS[0];
+  log.breakfast = [{ ...find('Kanda Poha'), qty: 1 }, { ...find('Boiled Whole Egg'), qty: 2 }];
+  log.lunch = [{ ...find('Dal Tadka'), qty: 1 }, { ...find('Roti / Chapati'), qty: 2 }, { ...find('Plain Curd'), qty: 1 }];
+  log.snacks = [{ ...find('Steamed Chicken Momos (Plate)'), qty: 1 }];
+  log.dinner = [{ ...find('Whey Protein'), qty: 1 }, { ...find('Palak Paneer'), qty: 1 }];
+  state.waterByDate[state.selectedDate] = 1750; saveState(); showToast('Loaded sample day!'); render();
+}
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = `thalitrack-${getTodayISO()}.json`; a.click(); URL.revokeObjectURL(u); showToast('Backup exported');
+}
+document.getElementById('jsonImportInput').addEventListener('change', e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => { try { state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(r.result) }; applyTheme(); saveState(); showToast('Backup imported'); render(); } catch { showToast('Invalid JSON'); } }; r.readAsText(f);
+});
+function openInstallGuide() {
+  openModal(`<div class="space-y-3"><h3 class="text-base font-extrabold">Install on iPhone</h3><ol class="text-xs space-y-2 text-slate-600 dark:text-slate-300"><li>1. Open your hosted URL in <b>Safari</b>.</li><li>2. Tap <b>Share</b> → <b>Add to Home Screen</b>.</li><li>3. Keep <b>Open as Web App</b> ON and tap <b>Add</b>.</li></ol><button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#15803d] text-white text-xs font-bold">Got it</button></div>`);
+}
+
+function toggleDarkMode() { state.darkMode = !state.darkMode; applyTheme(); saveState(); render(); }
+function changeDate(d) { state.selectedDate = shiftDateISO(state.selectedDate, d); render(); }
+function adjustWater(ml) { state.waterByDate[state.selectedDate] = Math.max(0, (state.waterByDate[state.selectedDate]||0) + ml); saveState(); render(); }
+function onMenuSearch(v) { state.menuFilters.query = v; render(); const i = document.getElementById('menuSearchInput'); if (i) { i.focus(); i.setSelectionRange(v.length, v.length); } }
+
+function render() {
+  const vc = document.getElementById('viewContainer');
+  if (state.activeTab === 'today') vc.innerHTML = renderToday();
+  else if (state.activeTab === 'menu') vc.innerHTML = renderMenu();
+  else if (state.activeTab === 'scan') vc.innerHTML = renderScan();
+  else if (state.activeTab === 'coach') vc.innerHTML = renderCoach();
+  else if (state.activeTab === 'profile') vc.innerHTML = renderProfile();
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const active = btn.dataset.tab === state.activeTab;
+    btn.classList.toggle('text-[#15803d]', active && !state.darkMode);
+    btn.classList.toggle('text-[#22c55e]', active && state.darkMode);
+    btn.classList.toggle('text-slate-400', !active);
+  });
+  if (window.lucide) lucide.createIcons();
+}
+
+document.querySelectorAll('.nav-btn, .nav-fab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+window.addEventListener('load', () => { applyTheme(); render(); });
+</script>
+</body>
+</html>
